@@ -7,7 +7,7 @@ import {
   TRACK_OPTIONS, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, resumeFileError,
 } from '../utils/registrationOptions';
 
-const BACKEND_URL = "http://localhost:3001/api";
+import { BACKEND_URL } from "../config";
 
 const DIETARY_VALUE_MAP: Record<string, string> = {
   none: "None / No restrictions",
@@ -205,7 +205,7 @@ export default function Dashboard() {
     dietary: reg?.dietary_restrictions || "",
     hearAbout: reg?.referral_source || "",
     notes: reg?.additional_info || "",
-    status: reg ? "Registered" : "No Registration",
+    status: reg ? "Registered" : (existingSession.status === "Cancelled" ? "Cancelled" : "No Registration"),
   });
 
   const normalizeDietaryValue = (value: string) => {
@@ -700,31 +700,32 @@ export default function Dashboard() {
     }
   };
 
-  const handleCancelRegistration = () => {
+  const handleCancelRegistration = async () => {
     setCancelling(true);
-    const payload = {
-      action: "cancelRegistration",
-      email: session.email,
-      firstName: session.firstName,
-    };
+    try {
+      const response = await fetch(`${BACKEND_URL}/register`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${session.token}` },
+      });
+      const data = await response.json();
+      if (!data.success) {
+        showToast(data.error || "Registration could not be cancelled", "error");
+        return;
+      }
 
-    const newSession = { ...session, status: "Cancelled" };
-    setSession(newSession);
-    localStorage.setItem("kuh_session", JSON.stringify(newSession));
-
-    fetch(`${BACKEND_URL}/cancel`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }).then(() => {
+      // Only mark cancelled after the server confirms it.
+      const newSession = { ...session, status: "Cancelled", registrationId: null, teamStatus: "Solo", team: null };
+      setRegistration(null);
+      setTeamInfo(null);
+      setSession(newSession);
+      localStorage.setItem("kuh_session", JSON.stringify(newSession));
       setShowCancelModal(false);
-      setCancelling(false);
       showToast("Registration cancelled", "error");
-    }).catch(() => {
-      setShowCancelModal(false);
+    } catch {
+      showToast("Could not reach the server. Your registration was not cancelled.", "error");
+    } finally {
       setCancelling(false);
-      showToast("Cancelled — confirmation email on the way", "error");
-    });
+    }
   };
 
   const handleLogout = () => {
@@ -734,7 +735,10 @@ export default function Dashboard() {
 
   if (loading || !session) return null;
 
-  const isCancelled = (session.status || "").toLowerCase() === "cancelled";
+  const sessionStatus = (session.status || "").toLowerCase();
+  // "No Registration" = logged in, but the server has no registration for
+  // this account (never finished, or cancelled on another device).
+  const isCancelled = sessionStatus === "cancelled" || sessionStatus === "no registration";
   const hasRegistration = Boolean(registration || session.registrationId);
   const creatorLeavingTeam = Boolean(teamInfo?.isCreator && teamStatus !== 'Create a Team');
   const memberLeavingTeam = Boolean(teamInfo && !teamInfo.isCreator && (teamStatus === 'Solo' || teamStatus === 'Find at event' || teamStatus === 'Create a Team'));
@@ -799,8 +803,12 @@ export default function Dashboard() {
           <div className="dash-card" id="card-cancelled" style={{ borderColor: 'rgba(224,92,92,0.2)' }}>
             <div className="cancelled-card-body">
               <div className="cancelled-card-icon">✗</div>
-              <h2 className="cancelled-card-title">Registration Cancelled</h2>
-              <p className="cancelled-card-sub">Your spot at KeanUHackThis 2027 has been released. If you'd like to attend, you can re-register while spots are still available.</p>
+              <h2 className="cancelled-card-title">{sessionStatus === "cancelled" ? "Registration Cancelled" : "You're Not Registered"}</h2>
+              <p className="cancelled-card-sub">
+                {sessionStatus === "cancelled"
+                  ? "Your spot at KeanUHackThis 2027 has been released. If you'd like to attend, you can re-register while spots are still available."
+                  : "Your account exists, but there's no registration on it. Finish registering to secure your spot."}
+              </p>
               <Link to="/register" className="btn-reregister">Re-register →</Link>
             </div>
           </div>

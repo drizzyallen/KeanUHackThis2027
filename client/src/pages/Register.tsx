@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { SCHOOLS, MAJORS } from '../utils/data';
 import {
@@ -13,7 +13,7 @@ type TeamResult =
   | { outcome: 'invalid' }
   | { outcome: 'error' };
 
-const BACKEND_URL = "http://localhost:3001/api";
+import { BACKEND_URL } from "../config";
 
 const DIETARY_LABELS: Record<string, string> = {
   none: "None / No restrictions",
@@ -52,6 +52,49 @@ export default function Register() {
   const [teamResult, setTeamResult] = useState<TeamResult | null>(null);
   const [codeCopied, setCodeCopied] = useState(false);
   const resumeInputRef = useRef<HTMLInputElement>(null);
+
+  // Set when someone who already has an account (e.g. cancelled earlier)
+  // comes back to register again: we skip the Account step and reuse their login.
+  const [existingAccount, setExistingAccount] = useState<{
+    token: string; email: string; firstName: string; lastName: string; userId: string; expiresAt: number;
+  } | null>(null);
+  const [slowServer, setSlowServer] = useState(false);
+  const submittingRef = useRef(false);
+  const navigate = useNavigate();
+  const firstStep = existingAccount ? 2 : 1;
+
+  useEffect(() => {
+    let saved: any = null;
+    try {
+      saved = JSON.parse(localStorage.getItem("kuh_session") || "null");
+    } catch {
+      saved = null;
+    }
+    if (!saved?.token || !(saved.expiresAt > Date.now())) return;
+
+    let cancelled = false;
+    fetch(`${BACKEND_URL}/me`, { headers: { Authorization: `Bearer ${saved.token}` } })
+      .then(r => r.json())
+      .then(data => {
+        if (cancelled || !data.success) return;
+        if (data.registration) {
+          navigate('/dashboard');
+          return;
+        }
+        setExistingAccount({
+          token: saved.token,
+          email: data.user.email,
+          firstName: data.user.firstName,
+          lastName: data.user.lastName,
+          userId: data.user.id,
+          expiresAt: saved.expiresAt,
+        });
+        setStep(prev => Math.max(prev, 2));
+      })
+      .catch(() => {});
+
+    return () => { cancelled = true; };
+  }, [navigate]);
 
   // Autocomplete states
   const [schoolMatches, setSchoolMatches] = useState<any[]>([]);
@@ -230,18 +273,23 @@ export default function Register() {
   };
 
   const prevStep = () => {
-    if (step > 1) {
+    if (step > firstStep) {
       setStep(step - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handleSubmit = async () => {
+    // Guard against double-clicks firing two submissions.
+    if (submittingRef.current) return;
     if (!validateStep(4)) return;
-    
+
+    submittingRef.current = true;
     setLoading(true);
     setSubmitError(false);
     setSubmitErrorMessage('');
+    // A sleeping server (free hosting) can take up to a minute to wake up.
+    const slowTimer = setTimeout(() => setSlowServer(true), 6000);
 
     try {
 
@@ -256,22 +304,40 @@ export default function Register() {
         dietaryStr += `${dietaryStr ? ', ' : ''}Other`;
       }
 
-      const signupPayload = {
-        email: formData.email,
-        password: formData.password,
-        first_name: formData.firstName,
-        last_name: formData.lastName,
-      };
+      // 1) Account: reuse the existing login, or create the account.
+      let account = existingAccount;
+      if (!account) {
+        const signupResponse = await fetch(`${BACKEND_URL}/signup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password,
+            first_name: formData.firstName,
+            last_name: formData.lastName,
+          }),
+        });
 
-      const signupResponse = await fetch(`${BACKEND_URL}/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(signupPayload)
-      });
+        const signupData = await signupResponse.json();
+        if (!signupData.success || !signupData.session?.access_token) {
+          throw new Error(signupData.error || "Signup failed");
+        }
 
-      const signupData = await signupResponse.json();
-      if (!signupData.success || !signupData.session?.access_token) {
-        throw new Error(signupData.error || "Signup failed");
+        account = {
+          token: signupData.session.access_token,
+          email: signupData.user.email,
+          firstName: signupData.user.first_name,
+          lastName: signupData.user.last_name,
+          userId: signupData.user.id,
+          expiresAt: signupData.session.expires_at ? signupData.session.expires_at * 1000 : Date.now() + (7 * 24 * 60 * 60 * 1000),
+        };
+        // Remember the new account right away: if the next step fails, a
+        // retry reuses this login instead of failing with "already registered".
+        setExistingAccount(account);
+        localStorage.setItem("kuh_session", JSON.stringify({
+          email: account.email, firstName: account.firstName, lastName: account.lastName,
+          token: account.token, userId: account.userId, expiresAt: account.expiresAt, status: "No Registration",
+        }));
       }
 
       const registrationPayload = {
@@ -297,7 +363,7 @@ export default function Register() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${signupData.session.access_token}`,
+          Authorization: `Bearer ${account.token}`,
         },
         body: JSON.stringify(registrationPayload)
       });
@@ -316,7 +382,7 @@ export default function Register() {
             method: "POST",
             headers: {
               "Content-Type": "application/octet-stream",
-              Authorization: `Bearer ${signupData.session.access_token}`,
+              Authorization: `Bearer ${account.token}`,
             },
             body: resumeFile,
           });
@@ -328,24 +394,30 @@ export default function Register() {
       }
 
       handleSuccess({
-        email: signupData.user.email,
-        firstName: signupData.user.first_name,
-        lastName: signupData.user.last_name,
+        email: account.email,
+        firstName: account.firstName,
+        lastName: account.lastName,
         // The server's final status: an invalid code ends up as 'Solo'.
         teamStatus: registrationData.registration?.team_status || 'Solo',
-        userId: signupData.user.id,
-        accessToken: signupData.session.access_token,
-        expiresAt: signupData.session.expires_at ? signupData.session.expires_at * 1000 : Date.now() + (7 * 24 * 60 * 60 * 1000),
+        userId: account.userId,
+        accessToken: account.token,
+        expiresAt: account.expiresAt,
         registrationId: registrationData.registration?.id,
         teamResult: registrationData.teamResult || null,
         resumeFailed,
       });
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Registration failed";
+      const message = e instanceof TypeError
+        ? "Could not reach the server. Check your connection and try again."
+        : e instanceof Error ? e.message : "Registration failed";
       console.error("[Register] Submit failed:", e);
       setLoading(false);
       setSubmitError(true);
       setSubmitErrorMessage(message);
+    } finally {
+      clearTimeout(slowTimer);
+      setSlowServer(false);
+      submittingRef.current = false;
     }
   };
 
@@ -414,8 +486,9 @@ export default function Register() {
                 <div className="reg-steps">
                   {[1, 2, 3, 4].map(s => (
                     <div key={s} className={`reg-step ${step === s ? 'active' : ''} ${step > s ? 'done' : ''}`} onClick={() => {
+                      if (s < firstStep) return;
                       if (s < step || (s === step + 1 && validateStep(step))) setStep(s);
-                    }} style={{ cursor: s <= step || s === step + 1 ? 'pointer' : 'default' }}>
+                    }} style={{ cursor: s >= firstStep && (s <= step || s === step + 1) ? 'pointer' : 'default' }}>
                       <div className="reg-step-num">{step > s ? '✓' : s}</div>
                       <span className="reg-step-label">
                         {s === 1 && 'Account'}
@@ -428,7 +501,13 @@ export default function Register() {
                 </div>
               )}
 
-              {!success && !loading && (
+              {!success && !loading && existingAccount && (
+                <div style={{ marginBottom: '24px', padding: '12px 16px', background: 'rgba(48, 96, 200, 0.1)', border: '1px solid rgba(92, 141, 232, 0.35)', borderRadius: '8px', fontSize: '13px', color: 'var(--badge-lt)' }}>
+                  Registering as <strong>{existingAccount.email}</strong>. Your account is already set up, so just fill in the rest.
+                </div>
+              )}
+
+              {!success && !loading && !existingAccount && (
                 <div style={{ marginBottom: '24px', padding: '12px 16px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                   <div style={{ fontSize: '13px', color: 'var(--warn)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
@@ -444,6 +523,11 @@ export default function Register() {
                   <div>
                     <h3>Securing your spot...</h3>
                     <p style={{ color: 'var(--dim)', fontSize: '14px', marginTop: '4px' }}>Encrypting credentials &amp; registering</p>
+                    {slowServer && (
+                      <p style={{ color: 'var(--warn)', fontSize: '13px', marginTop: '8px' }}>
+                        Still working. The server may be waking up, which can take up to a minute. Please don't refresh.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -833,7 +917,7 @@ export default function Register() {
                   </div>
 
                   <div className="reg-nav">
-                    {step > 1 ? (
+                    {step > firstStep ? (
                       <button className="btn-back" onClick={prevStep}>&larr; Back</button>
                     ) : (
                       <Link to="/" className="btn-back">&larr; Cancel</Link>

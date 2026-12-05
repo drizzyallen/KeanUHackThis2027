@@ -339,7 +339,46 @@ async function updateRegistration(req, res) {
   });
 }
 
+// DELETE /api/register — cancel my registration.
+// Keeps the account/profile (so they can log in and re-register later) but
+// deletes the registration. The database then cleans up the team for us:
+//   - a creator cancelling deletes their team; teammates reset to 'Find at event'
+//   - a member cancelling frees their slot
+async function cancelRegistration(req, res) {
+  const { user, error: authError } = await getUserFromRequest(req);
+
+  if (authError) {
+    return res.status(401).json({ success: false, error: authError });
+  }
+
+  const { data: deleted, error: deleteError } = await supabaseAdmin
+    .from('registrations')
+    .delete()
+    .eq('user_id', user.id)
+    .select('id, resume_path');
+
+  if (deleteError) {
+    return res.status(500).json({ success: false, error: 'Registration could not be cancelled.' });
+  }
+
+  if (!deleted || deleted.length === 0) {
+    return res.status(404).json({ success: false, error: 'No registration to cancel.' });
+  }
+
+  // Best effort: delete the resume file too. The registration is already
+  // gone, so a storage hiccup only leaves an orphaned file (logged).
+  if (deleted[0].resume_path) {
+    const { error: storageError } = await supabaseAdmin.storage
+      .from('resumes')
+      .remove([`${user.id}/resume`]);
+    if (storageError) console.error('[cancel] resume file not removed:', storageError);
+  }
+
+  return res.json({ success: true });
+}
+
 module.exports = {
+  cancelRegistration,
   createRegistration,
   updateRegistration,
 };

@@ -15,7 +15,7 @@ import { supabase } from '../supabase';
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-const BACKEND_URL = "http://localhost:3001/api";
+import { BACKEND_URL } from "../config";
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 const SphereGallery = React.lazy(() => import('../components/SphereGallery'));
 

@@ -3,13 +3,34 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const apiRoutes = require('./routes/apiRoutes');
+const { supabaseAuth, supabaseAdmin } = require('./config/supabase');
 
 const app = express();
 const port = process.env.PORT || 3001;
-const clientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
-app.use(cors({ origin: clientOrigin }));
+// Websites allowed to call this API. CLIENT_ORIGIN can hold several,
+// separated by commas, e.g.
+//   CLIENT_ORIGIN=https://keanuhackthis-git-alpha-you.vercel.app,http://localhost:5173
+const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map(origin => origin.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    // No Origin header = not a browser (curl, Render health checks): allow.
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(null, false);
+  },
+}));
 app.use(express.json());
+
+// Render health check. Also handy to wake the server before testing.
+app.get('/api/health', (req, res) => {
+  const supabaseConfigured = Boolean(supabaseAuth && supabaseAdmin);
+  res.status(supabaseConfigured ? 200 : 503).json({ ok: supabaseConfigured, supabaseConfigured });
+});
+
 app.use('/api', apiRoutes);
 
 // Turn body-parsing errors (e.g. a resume over 5 MB, broken JSON) into JSON
