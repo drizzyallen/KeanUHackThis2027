@@ -3,7 +3,8 @@ const requireSupabase = require('../middleware/requireSupabase');
 const { signup, login } = require('../controllers/authController');
 const { getCurrentUser } = require('../controllers/userController');
 const { createRegistration, updateRegistration } = require('../controllers/registrationController');
-const { deleteMyTeam, deleteTeamMember, getMyTeam, getTeams } = require('../controllers/teamController');
+const { deleteMyTeam, deleteTeamMember, getMyTeam, leaveMyTeam } = require('../controllers/teamController');
+const { MAX_BYTES, deleteResume, getResumeLink, uploadResume } = require('../controllers/resumeController');
 
 const router = express.Router();
 
@@ -12,11 +13,17 @@ router.use(requireSupabase);
 router.post('/signup', signup);
 router.post('/login', login);
 router.get('/me', getCurrentUser);
-router.get('/teams', getTeams);
-router.get('/my-team', getMyTeam);
 router.post('/register', createRegistration);
 router.patch('/register', updateRegistration);
+
+router.get('/my-team', getMyTeam);
+router.post('/my-team/leave', leaveMyTeam);
 router.delete('/teams/:teamId', deleteMyTeam);
 router.delete('/teams/:teamId/members/:userId', deleteTeamMember);
+
+// Resume upload body is the raw file bytes (any content type), max 5 MB.
+router.post('/resume', express.raw({ type: () => true, limit: MAX_BYTES }), uploadResume);
+router.get('/resume', getResumeLink);
+router.delete('/resume', deleteResume);
 
 module.exports = router;

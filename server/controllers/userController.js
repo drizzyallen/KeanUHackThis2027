@@ -27,7 +27,6 @@ async function getCurrentUser(req, res) {
     .from('registrations')
     .select('*')
     .eq('user_id', user.id)
-    .eq('event_year', 2027)
     .maybeSingle();
 
   if (registrationError) {

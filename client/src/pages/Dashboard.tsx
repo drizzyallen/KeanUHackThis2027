@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import './Dashboard.css';
 import { SCHOOLS, MAJORS } from '../utils/data';
+import {
+  TRACK_OPTIONS, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, resumeFileError,
+} from '../utils/registrationOptions';
 
 const BACKEND_URL = "http://localhost:3001/api";
 
@@ -35,7 +38,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [registration, setRegistration] = useState<any>(null);
   const [teamInfo, setTeamInfo] = useState<any>(null);
-  const [teams, setTeams] = useState<any[]>([]);
 
   // Form states
   const [firstName, setFirstName] = useState("");
@@ -48,7 +50,7 @@ export default function Dashboard() {
   const [level, setLevel] = useState("Undergraduate");
   const [teamStatus, setTeamStatus] = useState("Solo");
   const [teamName, setTeamName] = useState("");
-  const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [teamCode, setTeamCode] = useState("");
   const [track, setTrack] = useState("");
   const [tshirt, setTshirt] = useState("M");
   const [dietary, setDietary] = useState<string[]>([]);
@@ -71,6 +73,11 @@ export default function Dashboard() {
   const [cancelling, setCancelling] = useState(false);
   const [deletingTeam, setDeletingTeam] = useState(false);
   const [pendingTeamStatus, setPendingTeamStatus] = useState("");
+  const [showLeaveTeamModal, setShowLeaveTeamModal] = useState(false);
+  const [leavingTeam, setLeavingTeam] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
+  const [resumeBusy, setResumeBusy] = useState(false);
+  const resumeInputRef = useRef<HTMLInputElement>(null);
 
   // Save differences
   const [changes, setChanges] = useState<any[]>([]);
@@ -140,17 +147,6 @@ export default function Dashboard() {
       );
     }
   }, [navigate]);
-
-  useEffect(() => {
-    if (teamStatus !== 'Join a Team') return;
-
-    fetch(`${BACKEND_URL}/teams`)
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) setTeams(data.teams || []);
-      })
-      .catch(() => setTeams([]));
-  }, [teamStatus]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -255,7 +251,7 @@ export default function Dashboard() {
     setLevel(u.level || "Undergraduate");
     setTeamStatus(u.teamStatus || "Solo");
     setTeamName(u.team?.isCreator ? u.team.teamName : (u.teamName || ""));
-    setSelectedTeamId(u.team?.id ? String(u.team.id) : "");
+    setTeamCode("");
     setTrack(u.track || "");
     setTshirt(u.tshirt || "M");
     setGender(u.gender || "");
@@ -276,8 +272,8 @@ export default function Dashboard() {
       year: u.year || "Freshman",
       level: u.level || "Undergraduate",
       teamStatus: u.teamStatus || "Solo",
-      teamName: u.teamName || "",
-      selectedTeamId: u.team?.id ? String(u.team.id) : "",
+      teamName: u.team?.isCreator ? u.team.teamName : (u.teamName || ""),
+      teamCode: "",
       track: u.track || "",
       tshirt: u.tshirt || "M",
       dietary: u.dietary || "None / No restrictions",
@@ -334,17 +330,13 @@ export default function Dashboard() {
       return;
     }
 
-    if (nextStatus === 'Join a Team' && teamInfo?.isCreator) {
-      setSelectedTeamId("");
-    }
+    setTeamCode("");
     setTeamStatus(nextStatus);
   };
 
   const confirmTeamStatusChange = () => {
     setTeamStatus(pendingTeamStatus);
-    if (pendingTeamStatus === 'Join a Team') {
-      setSelectedTeamId("");
-    }
+    setTeamCode("");
     setPendingTeamStatus("");
     setShowTeamStatusWarning(false);
   };
@@ -362,9 +354,21 @@ export default function Dashboard() {
       showToast("Team name is required", "error");
       return;
     }
-    if (teamStatus === 'Join a Team' && !selectedTeamId) {
+    if (teamStatus === 'Create a Team' && teamName.trim().length > TEAM_NAME_MAX_LENGTH) {
       setSaving(false);
-      showToast("Select a team to join", "error");
+      showToast(`Team name must be ${TEAM_NAME_MAX_LENGTH} characters or fewer`, "error");
+      return;
+    }
+    const trimmedCode = teamCode.trim();
+    const alreadyTeammate = Boolean(teamInfo && !teamInfo.isCreator);
+    if (teamStatus === 'Join a Team' && !trimmedCode && !alreadyTeammate) {
+      setSaving(false);
+      showToast("Enter the 6-character team code from your team creator", "error");
+      return;
+    }
+    if (teamStatus === 'Join a Team' && trimmedCode && !TEAM_CODE_PATTERN.test(trimmedCode)) {
+      setSaving(false);
+      showToast("Team codes are exactly 6 letters/numbers", "error");
       return;
     }
     
@@ -378,7 +382,8 @@ export default function Dashboard() {
       major: major.trim(),
       year,
       level,
-      teamStatus, teamName, selectedTeamId, track, tshirt, dietary: nowStr, gender, hearAbout, notes
+      teamStatus, teamName: teamStatus === 'Create a Team' ? teamName.trim() : snapshot.teamName,
+      teamCode: trimmedCode, track, tshirt, dietary: nowStr, gender, hearAbout, notes
     };
 
     const LABELS: Record<string, string> = {
@@ -386,7 +391,7 @@ export default function Dashboard() {
       phone: "Phone", age: "Age", school: "School", major: "Major",
       year: "Year of Study", level: "Level of Study",
       teamStatus: "Team Status", teamName: "Team Name",
-      selectedTeamId: "Selected Team",
+      teamCode: "Team Code",
       track: "Track", tshirt: "T-Shirt", dietary: "Dietary",
       gender: "Gender", hearAbout: "Referral Source", notes: "Additional Info",
     };
@@ -415,8 +420,8 @@ export default function Dashboard() {
       year_of_study: year,
       level_of_study: level,
       team_status: teamStatus,
-      team_name: teamStatus === 'Create a Team' ? teamName : undefined,
-      team_id: teamStatus === 'Join a Team' ? selectedTeamId : undefined,
+      team_name: teamStatus === 'Create a Team' ? teamName.trim() : undefined,
+      team_code: teamStatus === 'Join a Team' && trimmedCode ? trimmedCode : undefined,
       intended_track: track,
       tshirt_size: tshirt,
       dietary_restrictions: nowStr,
@@ -441,7 +446,7 @@ export default function Dashboard() {
 
       if ((teamStatus === 'Create a Team' || teamStatus === 'Join a Team') && !data.team) {
         setSaving(false);
-        showToast("Team was not created. Restart the server and try again.", "error");
+        showToast("Team could not be saved. Please try again.", "error");
         return;
       }
 
@@ -469,7 +474,7 @@ export default function Dashboard() {
             level: refreshedSession.level || "Undergraduate",
             teamStatus: refreshedSession.teamStatus || "Solo",
             teamName: refreshedSession.team?.isCreator ? refreshedSession.team.teamName : "",
-            selectedTeamId: refreshedSession.team?.id ? String(refreshedSession.team.id) : "",
+            teamCode: "",
             track: refreshedSession.track || "",
             tshirt: refreshedSession.tshirt || "M",
             dietary: refreshedSession.dietary || "None / No restrictions",
@@ -501,7 +506,7 @@ export default function Dashboard() {
         level: data.registration.level_of_study || "",
         teamStatus: data.registration.team_status || "",
         teamName: data.team?.isCreator ? data.team.teamName : "",
-        selectedTeamId: data.team?.id ? String(data.team.id) : "",
+        teamCode: "",
         track: data.registration.intended_track || "",
         tshirt: data.registration.tshirt_size || "M",
         dietary: data.registration.dietary_restrictions || "",
@@ -563,7 +568,8 @@ export default function Dashboard() {
       setTeamInfo(null);
       setTeamStatus("Solo");
       setTeamName("");
-      setSelectedTeamId("");
+      setTeamCode("");
+      setSnapshot((prev: any) => ({ ...prev, teamStatus: "Solo", teamName: "", teamCode: "" }));
       setSession(newSession);
       localStorage.setItem("kuh_session", JSON.stringify(newSession));
       setShowDeleteTeamModal(false);
@@ -573,6 +579,125 @@ export default function Dashboard() {
       setDeletingTeam(false);
       showToast("Team could not be deleted", "error");
     });
+  };
+
+  const handleLeaveTeam = async () => {
+    if (!teamInfo || teamInfo.isCreator) return;
+
+    setLeavingTeam(true);
+    try {
+      const response = await fetch(`${BACKEND_URL}/my-team/leave`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${session.token}` },
+      });
+      const data = await response.json();
+      if (!data.success) {
+        showToast(data.error || "Could not leave the team", "error");
+        return;
+      }
+
+      const newSession = { ...session, teamStatus: "Solo", team: null };
+      setTeamInfo(null);
+      setTeamStatus("Solo");
+      setTeamCode("");
+      setSnapshot((prev: any) => ({ ...prev, teamStatus: "Solo", teamCode: "" }));
+      setSession(newSession);
+      localStorage.setItem("kuh_session", JSON.stringify(newSession));
+      setShowLeaveTeamModal(false);
+      showToast("You left the team", "success");
+    } catch {
+      showToast("Could not leave the team", "error");
+    } finally {
+      setLeavingTeam(false);
+    }
+  };
+
+  const copyTeamCode = async () => {
+    if (!teamInfo?.teamCode) return;
+    try {
+      await navigator.clipboard.writeText(teamInfo.teamCode);
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    } catch {
+      showToast("Copy failed. Select the code and copy it manually.", "error");
+    }
+  };
+
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    const problem = resumeFileError(file);
+    if (problem) {
+      showToast(problem, "error");
+      return;
+    }
+
+    setResumeBusy(true);
+    try {
+      const response = await fetch(`${BACKEND_URL}/resume`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/octet-stream",
+          Authorization: `Bearer ${session.token}`,
+        },
+        body: file,
+      });
+      const data = await response.json();
+      if (!data.success) {
+        showToast(data.error || "Resume could not be uploaded", "error");
+        return;
+      }
+      setRegistration((prev: any) => ({ ...(prev || {}), resume_path: 'uploaded', resume_uploaded_at: data.resume.uploadedAt }));
+      showToast("Resume uploaded", "success");
+    } catch {
+      showToast("Resume could not be uploaded", "error");
+    } finally {
+      setResumeBusy(false);
+    }
+  };
+
+  const handleResumeView = async () => {
+    // Open the tab right away (inside the click) so pop-up blockers allow it.
+    const tab = window.open('', '_blank');
+    try {
+      const response = await fetch(`${BACKEND_URL}/resume`, {
+        headers: { Authorization: `Bearer ${session.token}` },
+      });
+      const data = await response.json();
+      if (!data.success || !data.resume?.url) {
+        tab?.close();
+        showToast(data.error || "No resume on file", "error");
+        return;
+      }
+      if (tab) tab.location.replace(data.resume.url);
+      else window.location.assign(data.resume.url);
+    } catch {
+      tab?.close();
+      showToast("Resume could not be opened", "error");
+    }
+  };
+
+  const handleResumeRemove = async () => {
+    setResumeBusy(true);
+    try {
+      const response = await fetch(`${BACKEND_URL}/resume`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${session.token}` },
+      });
+      const data = await response.json();
+      if (!data.success) {
+        showToast(data.error || "Resume could not be removed", "error");
+        return;
+      }
+      setRegistration((prev: any) => ({ ...(prev || {}), resume_path: null, resume_uploaded_at: null }));
+      showToast("Resume removed", "success");
+    } catch {
+      showToast("Resume could not be removed", "error");
+    } finally {
+      setResumeBusy(false);
+    }
   };
 
   const handleCancelRegistration = () => {
@@ -612,7 +737,12 @@ export default function Dashboard() {
   const isCancelled = (session.status || "").toLowerCase() === "cancelled";
   const hasRegistration = Boolean(registration || session.registrationId);
   const creatorLeavingTeam = Boolean(teamInfo?.isCreator && teamStatus !== 'Create a Team');
-  const isCreatorOwnTeam = (team: any) => Boolean(teamInfo?.isCreator && team.id === teamInfo.id);
+  const memberLeavingTeam = Boolean(teamInfo && !teamInfo.isCreator && (teamStatus === 'Solo' || teamStatus === 'Find at event' || teamStatus === 'Create a Team'));
+  const memberSwitchingTeam = Boolean(teamInfo && !teamInfo.isCreator && teamStatus === 'Join a Team' && teamCode.trim());
+  const rosterSlots = teamInfo
+    ? Array.from({ length: teamInfo.maxMembers || 4 }, (_, i) => teamInfo.members[i] || null)
+    : [];
+  const hasResume = Boolean(registration?.resume_path);
 
   return (
     <div className="page-wrap" style={{ paddingTop: '78px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -686,22 +816,45 @@ export default function Dashboard() {
                   <div className="team-roster-head">
                     <div>
                       <div className="team-roster-name">{teamInfo.teamName}</div>
-                      <div className="team-roster-meta">Team #{teamInfo.id} · Creator: {teamInfo.creatorName}</div>
+                      <div className="team-roster-meta">Creator: {teamInfo.creatorName}</div>
                     </div>
-                    {teamInfo.isCreator && (
+                    {teamInfo.isCreator ? (
                       <button className="btn-danger" onClick={() => setShowDeleteTeamModal(true)}>Delete Team</button>
+                    ) : (
+                      <button className="btn-danger" onClick={() => setShowLeaveTeamModal(true)}>Leave Team</button>
                     )}
                   </div>
+
+                  {teamInfo.isCreator && teamInfo.teamCode && (
+                    <div className="team-code-box">
+                      <div>
+                        <div className="team-code-label">Team code (case-sensitive)</div>
+                        <div className="team-code-value">{teamInfo.teamCode}</div>
+                      </div>
+                      <button className="btn-outline" onClick={copyTeamCode}>{codeCopied ? 'Copied!' : 'Copy'}</button>
+                    </div>
+                  )}
+
                   <div className="team-member-list">
-                    {teamInfo.members.map((member: any) => (
+                    {rosterSlots.map((member: any, index: number) => member ? (
                       <div className="team-member-row" key={member.userId}>
                         <div>
-                          <div className="team-member-name">{member.name}{member.isCreator ? ' · Creator' : ''}</div>
+                          <div className="team-member-name">
+                            <span className="team-slot-num">#{index + 1}</span>
+                            {member.name}{member.isCreator ? ' · Creator' : ''}
+                          </div>
                           <div className="team-member-email">{member.email || 'Email unavailable'}</div>
                         </div>
                         {teamInfo.isCreator && !member.isCreator && (
                           <button className="btn-outline" onClick={() => handleRemoveTeamMember(member.userId)}>Remove</button>
                         )}
+                      </div>
+                    ) : (
+                      <div className="team-member-row team-slot-empty" key={`empty-${index}`}>
+                        <div className="team-member-name">
+                          <span className="team-slot-num">#{index + 1}</span>
+                          Open slot
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -805,16 +958,10 @@ export default function Dashboard() {
                   <div className="field-group">
                     <label className="field-label" htmlFor="d-track">Preferred Track</label>
                     <select id="d-track" value={track} onChange={e => setTrack(e.target.value)}>
-                      <option value="">No preference</option>
-                      <option value="Track 01">Track 01: AI &amp; Intelligence</option>
-                      <option value="Track 02">Track 02: Civic &amp; Social Impact</option>
-                      <option value="Track 03">Track 03: Hardware &amp; Embedded</option>
-                      <option value="Track 04">Track 04: Open Innovation (Wildcard)</option>
-                      <option value="Undecided">Undecided</option>
-                      <option value="AI & Machine Learning">AI &amp; Machine Learning</option>
-                      <option value="Cybersecurity">Cybersecurity</option>
-                      <option value="Web & Mobile">Web &amp; Mobile</option>
-                      <option value="Social Impact">Social Impact</option>
+                      {!track && <option value="">Select a track...</option>}
+                      {TRACK_OPTIONS.map(t => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
                     </select>
                   </div>
 
@@ -853,22 +1000,36 @@ export default function Dashboard() {
                   <div className={`team-extra ${teamStatus === 'Create a Team' ? 'visible' : ''}`} id="d-team-extra">
                     <div className="field-group">
                       <label className="field-label" htmlFor="d-teamName">Team Name</label>
-                      <input type="text" id="d-teamName" placeholder="e.g. ByteStorm" value={teamName} onChange={e => setTeamName(e.target.value)} />
-                      <span className="field-hint">You will be listed as the creator and first member</span>
+                      <input type="text" id="d-teamName" placeholder="e.g. ByteStorm" value={teamName} onChange={e => setTeamName(e.target.value)} maxLength={TEAM_NAME_MAX_LENGTH} />
+                      <span className="field-hint">
+                        {teamInfo?.isCreator
+                          ? 'Changing the name keeps the same team code.'
+                          : "You'll be member #1 and get a 6-character code to share after you save."}
+                      </span>
                     </div>
                   </div>
 
                   <div className={`team-extra ${teamStatus === 'Join a Team' ? 'visible' : ''}`}>
                     <div className="field-group">
-                      <label className="field-label" htmlFor="d-selectedTeamId">Existing Team</label>
-                      <select id="d-selectedTeamId" value={selectedTeamId} onChange={e => setSelectedTeamId(e.target.value)}>
-                        <option value="">Select a team...</option>
-                        {teams.map(team => (
-                          <option key={team.id} value={team.id} disabled={team.isFull || isCreatorOwnTeam(team)}>
-                            {team.teamName} - {team.creatorName} - Team #{team.id}{isCreatorOwnTeam(team) ? ' - Your team' : team.isFull ? ' - Full' : ` - ${team.memberCount}/${team.maxMembers}`}
-                          </option>
-                        ))}
-                      </select>
+                      <label className="field-label" htmlFor="d-teamCode">Team Code</label>
+                      <input
+                        type="text"
+                        id="d-teamCode"
+                        placeholder="e.g. aB3dE9"
+                        value={teamCode}
+                        onChange={e => setTeamCode(e.target.value)}
+                        maxLength={6}
+                        autoComplete="off"
+                        autoCapitalize="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        style={{ fontFamily: '"JetBrains Mono", monospace', letterSpacing: '0.15em' }}
+                      />
+                      <span className="field-hint">
+                        {teamInfo && !teamInfo.isCreator
+                          ? `You're on ${teamInfo.teamName}. Only enter a code if you want to switch teams.`
+                          : "Enter the code your team creator shared with you. It's case-sensitive."}
+                      </span>
                     </div>
                   </div>
 
@@ -899,6 +1060,16 @@ export default function Dashboard() {
                       Saving this will delete your current team and remove every teammate from it.
                     </div>
                   )}
+                  {memberLeavingTeam && (
+                    <div className="team-change-warning">
+                      Saving this will remove you from {teamInfo.teamName}.
+                    </div>
+                  )}
+                  {memberSwitchingTeam && (
+                    <div className="team-change-warning">
+                      Saving this will move you from {teamInfo.teamName} to the team with this code.
+                    </div>
+                  )}
                 </div>
 
                 <div className={`save-diff ${showDiff ? 'visible' : ''}`}>
@@ -919,6 +1090,38 @@ export default function Dashboard() {
                   )}
                 </div>
 
+              </div>
+            </div>
+
+            <div className="dash-card" id="card-resume">
+              <div className="card-head">
+                <span className="card-head-title">Resume</span>
+                <span className="card-head-note">Optional</span>
+              </div>
+              <div className="card-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+                <div>
+                  <p style={{ fontSize: '14px', color: 'var(--text)', fontWeight: 600, marginBottom: '4px' }}>
+                    {hasResume ? 'Resume on file' : 'No resume uploaded'}
+                  </p>
+                  <p style={{ fontSize: '13px', color: 'var(--dim)', lineHeight: 1.5 }}>
+                    {hasResume && registration?.resume_uploaded_at
+                      ? `Uploaded ${new Date(registration.resume_uploaded_at).toLocaleDateString()}. `
+                      : ''}
+                    Image files only (PNG, JPG, WEBP, HEIC...), max 5 MB.
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  <input ref={resumeInputRef} type="file" accept={RESUME_ACCEPT} onChange={handleResumeUpload} style={{ display: 'none' }} />
+                  {hasResume && (
+                    <button className="btn-outline" onClick={handleResumeView} disabled={resumeBusy}>View</button>
+                  )}
+                  <button className="btn-save" onClick={() => resumeInputRef.current?.click()} disabled={resumeBusy}>
+                    {resumeBusy ? 'Working...' : hasResume ? 'Replace' : 'Upload'}
+                  </button>
+                  {hasResume && (
+                    <button className="btn-danger" onClick={handleResumeRemove} disabled={resumeBusy}>Remove</button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -975,6 +1178,19 @@ export default function Dashboard() {
               {deletingTeam ? 'Deleting...' : 'Delete team'}
             </button>
             <button className="btn-outline" onClick={() => setShowDeleteTeamModal(false)} style={{ flex: 1, textAlign: 'center' }}>Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div className={`modal-overlay ${showLeaveTeamModal ? 'open' : ''}`}>
+        <div className="modal">
+          <p className="modal-title">Leave {teamInfo?.teamName || 'this team'}?</p>
+          <p className="modal-body">You'll be removed from the team and your team status will change to Solo. To rejoin, you'll need the team code from the creator again (if there's still room).</p>
+          <div className="modal-actions">
+            <button className="btn-danger" onClick={handleLeaveTeam} disabled={leavingTeam} style={{ flex: 1, justifyContent: 'center' }}>
+              {leavingTeam ? 'Leaving...' : 'Leave team'}
+            </button>
+            <button className="btn-outline" onClick={() => setShowLeaveTeamModal(false)} style={{ flex: 1, textAlign: 'center' }}>Cancel</button>
           </div>
         </div>
       </div>

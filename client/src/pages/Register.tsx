@@ -2,6 +2,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { SCHOOLS, MAJORS } from '../utils/data';
+import {
+  TRACK_OPTIONS, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, DISCORD_URL, resumeFileError,
+} from '../utils/registrationOptions';
+
+type TeamResult =
+  | { outcome: 'created'; teamName: string; teamCode: string }
+  | { outcome: 'joined'; teamName: string }
+  | { outcome: 'full'; teamName?: string }
+  | { outcome: 'invalid' }
+  | { outcome: 'error' };
 
 const BACKEND_URL = "http://localhost:3001/api";
 
@@ -23,8 +33,8 @@ export default function Register() {
   const [formData, setFormData] = useState({
     email: '', firstName: '', lastName: '', password: '', confirmPassword: '',
     phone: '', age: '', gender: 'Male', school: '', major: '', year: 'Freshman', level: 'Undergraduate',
-    teamStatus: 'Solo', teamName: '', selectedTeamId: '',
-    track: 'Track 01', tshirt: 'M',
+    teamStatus: 'Solo', teamName: '', teamCode: '',
+    track: '', tshirt: 'M',
     dietary: { none: true, vegetarian: false, vegan: false, halal: false, kosher: false, glutenFree: false, nutAllergy: false, other: false },
     dietaryOtherText: '',
     hearAbout: '', notes: '', photoConsent: false
@@ -37,7 +47,11 @@ export default function Register() {
   const [submitErrorMessage, setSubmitErrorMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [teams, setTeams] = useState<any[]>([]);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [resumeUploadFailed, setResumeUploadFailed] = useState(false);
+  const [teamResult, setTeamResult] = useState<TeamResult | null>(null);
+  const [codeCopied, setCodeCopied] = useState(false);
+  const resumeInputRef = useRef<HTMLInputElement>(null);
 
   // Autocomplete states
   const [schoolMatches, setSchoolMatches] = useState<any[]>([]);
@@ -72,16 +86,37 @@ export default function Register() {
     return () => document.removeEventListener('click', handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (formData.teamStatus !== 'Join a Team') return;
+  const handleResumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    if (!file) return;
 
-    fetch(`${BACKEND_URL}/teams`)
-      .then(response => response.json())
-      .then(data => {
-        if (data.success) setTeams(data.teams || []);
-      })
-      .catch(() => setTeams([]));
-  }, [formData.teamStatus]);
+    const problem = resumeFileError(file);
+    if (problem) {
+      setResumeFile(null);
+      setErrors(prev => ({ ...prev, resume: problem }));
+      e.target.value = '';
+      return;
+    }
+
+    setResumeFile(file);
+    setErrors(prev => ({ ...prev, resume: '' }));
+  };
+
+  const clearResume = () => {
+    setResumeFile(null);
+    setErrors(prev => ({ ...prev, resume: '' }));
+    if (resumeInputRef.current) resumeInputRef.current.value = '';
+  };
+
+  const copyTeamCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    } catch {
+      // Clipboard can be blocked (e.g. non-https); the code is still on screen.
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { id, value, type } = e.target;
@@ -160,10 +195,14 @@ export default function Register() {
     } else if (s === 3) {
       if (formData.teamStatus === 'Create a Team') {
         if (!formData.teamName.trim()) errs.teamName = "Required";
+        else if (formData.teamName.trim().length > TEAM_NAME_MAX_LENGTH) errs.teamName = `Max ${TEAM_NAME_MAX_LENGTH} characters`;
       }
-      if (formData.teamStatus === 'Join a Team' && !formData.selectedTeamId) {
-        errs.selectedTeamId = "Required";
+      if (formData.teamStatus === 'Join a Team') {
+        const code = formData.teamCode.trim();
+        if (!code) errs.teamCode = "Required";
+        else if (!TEAM_CODE_PATTERN.test(code)) errs.teamCode = "Codes are exactly 6 letters/numbers";
       }
+      if (!formData.track) errs.track = "Pick a track";
     } else if (s === 4) {
       if (!formData.photoConsent) errs.photoConsent = "Required";
     }
@@ -244,8 +283,8 @@ export default function Register() {
         year_of_study: formData.year,
         level_of_study: formData.level,
         team_status: formData.teamStatus,
-        team_name: formData.teamStatus === 'Create a Team' ? formData.teamName : undefined,
-        team_id: formData.teamStatus === 'Join a Team' ? formData.selectedTeamId : undefined,
+        team_name: formData.teamStatus === 'Create a Team' ? formData.teamName.trim() : undefined,
+        team_code: formData.teamStatus === 'Join a Team' ? formData.teamCode.trim() : undefined,
         intended_track: formData.track,
         tshirt_size: formData.tshirt,
         dietary_restrictions: dietaryStr,
@@ -268,16 +307,38 @@ export default function Register() {
         throw new Error(registrationData.error || "Registration failed");
       }
 
+      // Optional resume. Registration is already saved, so a failed upload
+      // is only a warning (they can upload it later from the dashboard).
+      let resumeFailed = false;
+      if (resumeFile) {
+        try {
+          const resumeResponse = await fetch(`${BACKEND_URL}/resume`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/octet-stream",
+              Authorization: `Bearer ${signupData.session.access_token}`,
+            },
+            body: resumeFile,
+          });
+          const resumeData = await resumeResponse.json();
+          resumeFailed = !resumeData.success;
+        } catch {
+          resumeFailed = true;
+        }
+      }
+
       handleSuccess({
         email: signupData.user.email,
         firstName: signupData.user.first_name,
         lastName: signupData.user.last_name,
-        teamStatus: formData.teamStatus,
+        // The server's final status: an invalid code ends up as 'Solo'.
+        teamStatus: registrationData.registration?.team_status || 'Solo',
         userId: signupData.user.id,
         accessToken: signupData.session.access_token,
         expiresAt: signupData.session.expires_at ? signupData.session.expires_at * 1000 : Date.now() + (7 * 24 * 60 * 60 * 1000),
-        registrationId: registrationData.registration.id,
-        team: registrationData.team,
+        registrationId: registrationData.registration?.id,
+        teamResult: registrationData.teamResult || null,
+        resumeFailed,
       });
     } catch (e) {
       const message = e instanceof Error ? e.message : "Registration failed";
@@ -301,7 +362,9 @@ export default function Register() {
       expiresAt: payload.expiresAt || Date.now() + (7 * 24 * 60 * 60 * 1000)
     };
     localStorage.setItem("kuh_session", JSON.stringify(session));
-    
+
+    setTeamResult(payload.teamResult);
+    setResumeUploadFailed(Boolean(payload.resumeFailed));
     setLoading(false);
     setSuccess(true);
     
@@ -392,13 +455,59 @@ export default function Register() {
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
                   </div>
-                  <div>
-                    <h3 className="success-title">You're in.</h3>
-                    <p className="success-sub">
-                      Your account and registration have been saved. You can view your dashboard any time with the email and password you just created.
+                  <p className="thanks-eyebrow">Thank you for registering</p>
+                  <h3 className="success-title">Welcome to KeanUHackThis!</h3>
+
+                  {teamResult?.outcome === 'created' && (
+                    <div className="thanks-team">
+                      <span className="thanks-team-label">Your team</span>
+                      <span className="thanks-team-name">{teamResult.teamName}</span>
+                      <span className="thanks-team-label">Team code</span>
+                      <div className="thanks-code-row">
+                        <span className="thanks-code">{teamResult.teamCode}</span>
+                        <button type="button" className="thanks-copy" onClick={() => copyTeamCode(teamResult.teamCode)}>
+                          {codeCopied ? 'Copied!' : 'Copy'}
+                        </button>
+                      </div>
+                      <span className="thanks-hint">Share this code with up to 3 teammates. Codes are case-sensitive.</span>
+                    </div>
+                  )}
+
+                  {teamResult?.outcome === 'joined' && (
+                    <div className="thanks-team">
+                      <span className="thanks-team-name">You've joined {teamResult.teamName}</span>
+                    </div>
+                  )}
+
+                  {teamResult?.outcome === 'invalid' && (
+                    <div className="thanks-team thanks-warning">
+                      Team doesn't exist or code is invalid, registration is done and you are default back to solo as a team status
+                    </div>
+                  )}
+
+                  {teamResult?.outcome === 'full' && (
+                    <div className="thanks-team thanks-warning">
+                      {teamResult.teamName || 'That team'} is already full (4/4), registration is done and you are default back to solo as a team status
+                    </div>
+                  )}
+
+                  {teamResult?.outcome === 'error' && (
+                    <div className="thanks-team thanks-warning">
+                      Registration is done, but your team couldn't be set up, so you are solo for now. You can create or join a team from your dashboard.
+                    </div>
+                  )}
+
+                  {resumeUploadFailed && (
+                    <p className="thanks-hint" style={{ color: 'var(--warn)' }}>
+                      Your resume couldn't be uploaded. You can add it from your dashboard.
                     </p>
-                  </div>
-                  <div style={{ marginTop: '12px', display: 'flex', gap: '12px' }}>
+                  )}
+
+                  <a className="thanks-discord" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+                    Join our Discord &rarr;
+                  </a>
+
+                  <div style={{ marginTop: '12px', display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
                     <Link to="/" className="btn-back">Back to Home</Link>
                     <Link to="/dashboard" className="btn-submit" id="go-dashboard-btn" style={{ display: 'inline-flex' }}>Go to Dashboard &rarr;</Link>
                   </div>
@@ -575,9 +684,9 @@ export default function Register() {
                       <div className="team-fields visible">
                         <div className="field-group">
                           <label htmlFor="teamName">Team Name <span className="req">*</span></label>
-                          <input type="text" id="teamName" value={formData.teamName} onChange={handleChange} className={errors.teamName ? 'error' : ''} placeholder="e.g. The Debuggers" />
+                          <input type="text" id="teamName" value={formData.teamName} onChange={handleChange} className={errors.teamName ? 'error' : ''} placeholder="e.g. The Debuggers" maxLength={TEAM_NAME_MAX_LENGTH} />
                           {errors.teamName && <div className="field-error show">{errors.teamName}</div>}
-                          <div className="field-hint">You will be added as the first member automatically</div>
+                          <div className="field-hint">You'll be member #1. After you submit, you'll get a 6-character team code to share with up to 3 teammates.</div>
                         </div>
                       </div>
                     )}
@@ -585,29 +694,36 @@ export default function Register() {
                     {formData.teamStatus === 'Join a Team' && (
                       <div className="team-fields visible">
                         <div className="field-group">
-                          <label htmlFor="selectedTeamId">Existing Team <span className="req">*</span></label>
-                          <select id="selectedTeamId" value={formData.selectedTeamId} onChange={handleChange} className={errors.selectedTeamId ? 'error' : ''}>
-                            <option value="">Select a team...</option>
-                            {teams.map(team => (
-                              <option key={team.id} value={team.id} disabled={team.isFull}>
-                                {team.teamName} — {team.creatorName} — Team #{team.id}{team.isFull ? ' — Full' : ` — ${team.memberCount}/${team.maxMembers}`}
-                              </option>
-                            ))}
-                          </select>
-                          {errors.selectedTeamId && <div className="field-error show">{errors.selectedTeamId}</div>}
+                          <label htmlFor="teamCode">Team Code <span className="req">*</span></label>
+                          <input
+                            type="text"
+                            id="teamCode"
+                            value={formData.teamCode}
+                            onChange={handleChange}
+                            className={errors.teamCode ? 'error' : ''}
+                            placeholder="e.g. aB3dE9"
+                            maxLength={6}
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            style={{ fontFamily: '"JetBrains Mono", monospace', letterSpacing: '0.15em' }}
+                          />
+                          {errors.teamCode && <div className="field-error show">{errors.teamCode}</div>}
+                          <div className="field-hint">Ask your team creator for their code. It's case-sensitive.</div>
                         </div>
                       </div>
                     )}
 
                     <div className="field-group full" style={{ marginTop: '16px' }}>
-                      <label htmlFor="track">Intended Track</label>
-                      <select id="track" value={formData.track} onChange={handleChange}>
-                        <option value="Track 01">Track 01: AI &amp; Intelligence</option>
-                        <option value="Track 02">Track 02: Civic &amp; Social Impact</option>
-                        <option value="Track 03">Track 03: Hardware &amp; Embedded</option>
-                        <option value="Track 04">Track 04: Open Innovation (Wildcard)</option>
-                        <option value="Undecided">Undecided</option>
+                      <label htmlFor="track">Intended Track <span className="req">*</span></label>
+                      <select id="track" value={formData.track} onChange={handleChange} className={errors.track ? 'error' : ''}>
+                        <option value="">Select a track...</option>
+                        {TRACK_OPTIONS.map(t => (
+                          <option key={t.value} value={t.value}>{t.label}</option>
+                        ))}
                       </select>
+                      {errors.track && <div className="field-error show">{errors.track}</div>}
                     </div>
                   </div>
 
@@ -681,6 +797,26 @@ export default function Register() {
                         <option value="Club/Organization">Club / Organization</option>
                         <option value="Other">Other</option>
                       </select>
+                    </div>
+
+                    <div className="field-group full">
+                      <label htmlFor="resume">Resume <span style={{ color: 'var(--dim)', fontWeight: 500 }}>(optional)</span></label>
+                      <input
+                        ref={resumeInputRef}
+                        type="file"
+                        id="resume"
+                        accept={RESUME_ACCEPT}
+                        onChange={handleResumeChange}
+                        className={errors.resume ? 'error' : ''}
+                      />
+                      {resumeFile && (
+                        <div className="field-hint" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                          <span>Selected: {resumeFile.name}</span>
+                          <button type="button" className="password-toggle" style={{ position: 'static', transform: 'none' }} onClick={clearResume}>Remove</button>
+                        </div>
+                      )}
+                      {errors.resume && <div className="field-error show">{errors.resume}</div>}
+                      <div className="field-hint">Image of your resume (PNG, JPG, WEBP, HEIC...), max 5 MB.</div>
                     </div>
 
                     <div className="field-group full">

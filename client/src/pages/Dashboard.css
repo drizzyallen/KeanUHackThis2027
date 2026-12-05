@@ -123,6 +123,45 @@
   font-weight: 800;
   color: var(--text);
 }
+.team-slot-num {
+  display: inline-block;
+  min-width: 28px;
+  margin-right: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: var(--badge-lt);
+}
+.team-slot-empty .team-member-name {
+  color: var(--muted);
+  font-weight: 600;
+  font-style: italic;
+}
+.team-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(92, 141, 232, 0.35);
+  border-radius: 10px;
+  background: rgba(48, 96, 200, 0.08);
+}
+.team-code-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dim);
+}
+.team-code-value {
+  margin-top: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ice);
+  user-select: all;
+}
 .team-member-email {
   margin-top: 3px;
   font-size: 13px;

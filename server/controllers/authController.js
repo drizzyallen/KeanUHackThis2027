@@ -41,6 +41,7 @@ async function signup(req, res) {
     .from('profiles')
     .insert({
       user_id: userId,
+      email: normalizedEmail,
       first_name: firstName,
       last_name: lastName,
     });

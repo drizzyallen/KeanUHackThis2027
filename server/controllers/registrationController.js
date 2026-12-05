@@ -1,6 +1,32 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { getUserFromRequest } = require('../utils/auth');
-const { applyTeamSelection, getUserTeam } = require('../services/teamService');
+const { TRACKS, TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH } = require('../config/registrationOptions');
+const { createTeam, getUserTeam, joinTeamByCode, leaveTeam } = require('../services/teamService');
+
+function badRequest(res, error) {
+  return res.status(400).json({ success: false, error });
+}
+
+function cleanTeamName(value) {
+  return String(value || '').trim();
+}
+
+function teamNameError(teamName) {
+  if (!teamName) return 'Team name is required.';
+  if (teamName.length > TEAM_NAME_MAX_LENGTH) return `Team name must be ${TEAM_NAME_MAX_LENGTH} characters or fewer.`;
+  return null;
+}
+
+async function loadRegistration(userId) {
+  const { data, error } = await supabaseAdmin
+    .from('registrations')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+}
 
 async function createRegistration(req, res) {
   const { user, error: authError } = await getUserFromRequest(req);
@@ -25,31 +51,41 @@ async function createRegistration(req, res) {
     additional_info,
     terms_accepted,
     team_name,
-    team_id,
+    team_code,
   } = req.body || {};
 
   const parsedAge = Number(age);
 
-  if (!phone || !Number.isInteger(parsedAge)) {
-    return res.status(400).json({ success: false, error: 'Phone and valid age are required.' });
+  if (!phone || !String(phone).trim() || !Number.isInteger(parsedAge)) {
+    return badRequest(res, 'Phone and valid age are required.');
   }
 
   if (!college_university || !major || !team_status || !intended_track || !tshirt_size) {
-    return res.status(400).json({
-      success: false,
-      error: 'School, major, team status, intended track, and T-shirt size are required.',
-    });
+    return badRequest(res, 'School, major, team status, track, and T-shirt size are required.');
   }
 
-  if (terms_accepted !== true) {
-    return res.status(400).json({ success: false, error: 'Terms must be accepted.' });
+  if (!TEAM_STATUSES.includes(team_status)) return badRequest(res, 'Invalid team status.');
+  if (!TRACKS.includes(intended_track)) return badRequest(res, 'Please choose one of the 5 tracks.');
+  if (!TSHIRT_SIZES.includes(tshirt_size)) return badRequest(res, 'Invalid T-shirt size.');
+  if (terms_accepted !== true) return badRequest(res, 'Terms must be accepted.');
+
+  const teamName = cleanTeamName(team_name);
+  if (team_status === 'Create a Team') {
+    const nameError = teamNameError(teamName);
+    if (nameError) return badRequest(res, nameError);
   }
 
-  const { data: registration, error: registrationError } = await supabaseAdmin
+  // Create/Join start as 'Solo'. The team functions switch the status in the
+  // same transaction that actually creates/joins the team, so if the code is
+  // invalid or anything fails, the person correctly stays 'Solo'.
+  const startingStatus = team_status === 'Create a Team' || team_status === 'Join a Team'
+    ? 'Solo'
+    : team_status;
+
+  const { error: registrationError } = await supabaseAdmin
     .from('registrations')
     .insert({
       user_id: user.id,
-      event_year: 2027,
       phone: String(phone).trim(),
       age: parsedAge,
       gender: gender || null,
@@ -57,41 +93,96 @@ async function createRegistration(req, res) {
       major: String(major).trim(),
       year_of_study: year_of_study || null,
       level_of_study: level_of_study || null,
-      team_status,
+      team_status: startingStatus,
       intended_track,
       tshirt_size,
       dietary_restrictions: dietary_restrictions || null,
       referral_source: referral_source || null,
       additional_info: additional_info || null,
       terms_accepted,
-    })
-    .select('id, user_id, event_year')
-    .single();
+    });
 
   if (registrationError) {
-    return res.status(400).json({
-      success: false,
-      error: registrationError.message,
-    });
+    if (registrationError.code === '23505') {
+      return res.status(409).json({ success: false, error: 'You are already registered. Log in to view your dashboard.' });
+    }
+    return badRequest(res, registrationError.message);
+  }
+
+  // From here on the registration is saved. Team problems never undo it;
+  // they are reported to the Thank You page through teamResult.
+  let teamResult = null;
+  let team = null;
+
+  try {
+    if (team_status === 'Create a Team') {
+      const created = await createTeam(user.id, teamName);
+      team = created.team;
+      teamResult = { outcome: 'created', teamName: team.teamName, teamCode: team.teamCode };
+    } else if (team_status === 'Join a Team') {
+      const joined = await joinTeamByCode(user.id, team_code);
+      if (joined.outcome === 'joined') {
+        team = joined.team;
+        teamResult = { outcome: 'joined', teamName: team.teamName };
+      } else if (joined.outcome === 'full') {
+        teamResult = { outcome: 'full', teamName: joined.teamName };
+      } else {
+        teamResult = { outcome: 'invalid' };
+      }
+    }
+  } catch (error) {
+    console.error('[register] team step failed:', error);
+    teamResult = { outcome: 'error' };
   }
 
   try {
-    const team = await applyTeamSelection(user.id, team_status, {
-      teamName: team_name,
-      teamId: team_id,
-    });
-
-    return res.status(201).json({
-      success: true,
-      registration,
-      team,
-    });
+    const registration = await loadRegistration(user.id);
+    return res.status(201).json({ success: true, registration, team, teamResult });
   } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      success: false,
-      error: error.message || 'Team could not be saved.',
-    });
+    return res.status(201).json({ success: true, registration: null, team, teamResult });
   }
+}
+
+// Applies a team status change from the dashboard. Unlike sign-up, a bad
+// code here changes NOTHING: the person keeps their current team.
+async function applyDashboardTeamChange(userId, teamStatus, { teamName, teamCode }) {
+  if (teamStatus === 'Solo' || teamStatus === 'Find at event') {
+    await leaveTeam(userId, teamStatus);
+    return null;
+  }
+
+  if (teamStatus === 'Create a Team') {
+    const { team } = await createTeam(userId, teamName);
+    return team;
+  }
+
+  // 'Join a Team'
+  const code = String(teamCode || '').trim();
+
+  if (!code) {
+    // No new code typed: keep the team they're already on (if they're a member).
+    const current = await getUserTeam(userId);
+    if (current && !current.isCreator) return current;
+
+    const error = new Error('Enter the 6-character team code from your team creator.');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const result = await joinTeamByCode(userId, code);
+  const messages = {
+    invalid: "Team doesn't exist or code is invalid. Your team was not changed.",
+    full: `${result.teamName || 'That team'} is already full (4/4). Your team was not changed.`,
+    own_team: "That's your own team's code. Share it with your teammates instead.",
+  };
+
+  if (messages[result.outcome]) {
+    const error = new Error(messages[result.outcome]);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return result.team; // 'joined' or 'already_member'
 }
 
 async function updateRegistration(req, res) {
@@ -118,113 +209,111 @@ async function updateRegistration(req, res) {
     referral_source,
     additional_info,
     team_name,
-    team_id,
+    team_code,
   } = req.body || {};
 
+  // 1) Validate everything before writing anything.
   const profileUpdates = {};
   const updates = {};
 
   if (first_name !== undefined) {
     const firstName = String(first_name).trim();
-    if (!firstName) return res.status(400).json({ success: false, error: 'First name is required.' });
+    if (!firstName) return badRequest(res, 'First name is required.');
     profileUpdates.first_name = firstName;
   }
 
   if (last_name !== undefined) {
     const lastName = String(last_name).trim();
-    if (!lastName) return res.status(400).json({ success: false, error: 'Last name is required.' });
+    if (!lastName) return badRequest(res, 'Last name is required.');
     profileUpdates.last_name = lastName;
   }
 
   if (phone !== undefined) {
     const trimmedPhone = String(phone).trim();
-    if (!trimmedPhone) return res.status(400).json({ success: false, error: 'Phone is required.' });
+    if (!trimmedPhone) return badRequest(res, 'Phone is required.');
     updates.phone = trimmedPhone;
   }
 
   if (age !== undefined) {
     const parsedAge = Number(age);
-    if (!Number.isInteger(parsedAge)) {
-      return res.status(400).json({ success: false, error: 'Valid age is required.' });
-    }
+    if (!Number.isInteger(parsedAge)) return badRequest(res, 'Valid age is required.');
     updates.age = parsedAge;
   }
 
   if (gender !== undefined) updates.gender = gender || null;
   if (college_university !== undefined) {
     const school = String(college_university).trim();
-    if (!school) return res.status(400).json({ success: false, error: 'School is required.' });
+    if (!school) return badRequest(res, 'School is required.');
     updates.college_university = school;
   }
   if (major !== undefined) {
     const trimmedMajor = String(major).trim();
-    if (!trimmedMajor) return res.status(400).json({ success: false, error: 'Major is required.' });
+    if (!trimmedMajor) return badRequest(res, 'Major is required.');
     updates.major = trimmedMajor;
   }
   if (year_of_study !== undefined) updates.year_of_study = year_of_study || null;
   if (level_of_study !== undefined) updates.level_of_study = level_of_study || null;
-  if (team_status !== undefined) updates.team_status = team_status;
-  if (intended_track !== undefined) updates.intended_track = intended_track;
-  if (tshirt_size !== undefined) updates.tshirt_size = tshirt_size;
+  if (intended_track !== undefined) {
+    if (!TRACKS.includes(intended_track)) return badRequest(res, 'Please choose one of the 5 tracks.');
+    updates.intended_track = intended_track;
+  }
+  if (tshirt_size !== undefined) {
+    if (!TSHIRT_SIZES.includes(tshirt_size)) return badRequest(res, 'Invalid T-shirt size.');
+    updates.tshirt_size = tshirt_size;
+  }
   if (dietary_restrictions !== undefined) updates.dietary_restrictions = dietary_restrictions || null;
   if (referral_source !== undefined) updates.referral_source = referral_source || null;
   if (additional_info !== undefined) updates.additional_info = additional_info || null;
 
-  if (Object.keys(profileUpdates).length === 0 && Object.keys(updates).length === 0) {
-    return res.status(400).json({ success: false, error: 'No registration updates provided.' });
+  // team_status is never written directly; it only changes through the team
+  // functions, so it can't claim a team the person isn't on.
+  if (team_status !== undefined) {
+    if (!TEAM_STATUSES.includes(team_status)) return badRequest(res, 'Invalid team status.');
+    if (team_status === 'Create a Team') {
+      const nameError = teamNameError(cleanTeamName(team_name));
+      if (nameError) return badRequest(res, nameError);
+    }
   }
 
+  if (Object.keys(profileUpdates).length === 0 && Object.keys(updates).length === 0 && team_status === undefined) {
+    return badRequest(res, 'No registration updates provided.');
+  }
+
+  const existing = await loadRegistration(user.id).catch(() => null);
+  if (!existing) {
+    return res.status(404).json({ success: false, error: 'Registration not found.' });
+  }
+
+  // 2) Team change first: if the code is wrong, nothing else is saved either.
+  let team = null;
+  try {
+    team = team_status !== undefined
+      ? await applyDashboardTeamChange(user.id, team_status, { teamName: cleanTeamName(team_name), teamCode: team_code })
+      : await getUserTeam(user.id);
+  } catch (error) {
+    return res.status(error.statusCode || 400).json({
+      success: false,
+      error: error.message || 'Team could not be saved.',
+    });
+  }
+
+  // 3) Everything else.
   if (Object.keys(profileUpdates).length > 0) {
     const { error: profileError } = await supabaseAdmin
       .from('profiles')
       .update(profileUpdates)
       .eq('user_id', user.id);
 
-    if (profileError) {
-      return res.status(400).json({
-        success: false,
-        error: profileError.message,
-      });
-    }
+    if (profileError) return badRequest(res, profileError.message);
   }
 
   if (Object.keys(updates).length > 0) {
     const { error: registrationError } = await supabaseAdmin
       .from('registrations')
       .update(updates)
-      .eq('user_id', user.id)
-      .eq('event_year', 2027);
+      .eq('user_id', user.id);
 
-    if (registrationError) {
-      return res.status(400).json({
-        success: false,
-        error: registrationError.message,
-      });
-    }
-  }
-
-  let team = null;
-  if (team_status !== undefined) {
-    try {
-      team = await applyTeamSelection(user.id, team_status, {
-        teamName: team_name,
-        teamId: team_id,
-      });
-    } catch (error) {
-      return res.status(error.statusCode || 400).json({
-        success: false,
-        error: error.message || 'Team could not be saved.',
-      });
-    }
-  } else {
-    try {
-      team = await getUserTeam(user.id);
-    } catch (error) {
-      return res.status(400).json({
-        success: false,
-        error: error.message || 'Team could not be loaded.',
-      });
-    }
+    if (registrationError) return badRequest(res, registrationError.message);
   }
 
   const { data: profile, error: savedProfileError } = await supabaseAdmin
@@ -233,25 +322,13 @@ async function updateRegistration(req, res) {
     .eq('user_id', user.id)
     .single();
 
-  if (savedProfileError) {
-    return res.status(400).json({
-      success: false,
-      error: savedProfileError.message,
-    });
-  }
+  if (savedProfileError) return badRequest(res, savedProfileError.message);
 
-  const { data: registration, error: savedRegistrationError } = await supabaseAdmin
-    .from('registrations')
-    .select('*')
-    .eq('user_id', user.id)
-    .eq('event_year', 2027)
-    .single();
-
-  if (savedRegistrationError) {
-    return res.status(400).json({
-      success: false,
-      error: savedRegistrationError.message,
-    });
+  let registration;
+  try {
+    registration = await loadRegistration(user.id);
+  } catch (error) {
+    return badRequest(res, error.message);
   }
 
   return res.json({
