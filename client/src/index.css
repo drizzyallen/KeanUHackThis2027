@@ -5153,3 +5153,21 @@ input[type="checkbox"]:focus {
     opacity: 1 !important;
   }
 }
+
+/* Registration-open hero (VITE_REGISTRATION_OPEN=true) */
+.home-hero-actions-open {
+  margin-top: clamp(22px, 4vh, 34px);
+}
+
+.hero-login-signup {
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  color: #073247;
+}
+
+.hero-login-signup a {
+  color: #005eb8;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

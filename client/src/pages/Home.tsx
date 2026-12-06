@@ -15,7 +15,7 @@ import { supabase } from '../supabase';
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-import { BACKEND_URL } from "../config";
+import { BACKEND_URL, REGISTRATION_OPEN } from "../config";
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 const SphereGallery = React.lazy(() => import('../components/SphereGallery'));
 
@@ -313,6 +313,11 @@ export default function Home() {
     setWaitlistMessage(localStorage.getItem("kuht_waitlist_message") || "");
     setWaitlistStatus("success");
   }, []);
+
+  const openHeroLogin = () => {
+    setLoginMode(true);
+    navigate('/login');
+  };
 
   const closeHeroLogin = () => {
     setLoginMode(false);
@@ -641,6 +646,12 @@ export default function Home() {
                   <button type="submit" className="hero-btn hero-btn-primary hero-login-submit" disabled={loading}>
                     {loading ? "Logging in..." : "Log in"}
                   </button>
+
+                  {REGISTRATION_OPEN && (
+                    <p className="hero-login-signup">
+                      New here? <a href="/register" onClick={(event) => { event.preventDefault(); navigate('/register'); }}>Register for KeanUHackThis</a>
+                    </p>
+                  )}
                 </form>
               </div>
             ) : (
@@ -654,6 +665,16 @@ export default function Home() {
                   <span>April 2,</span>
                   <strong>2027</strong>
                 </div>
+                {REGISTRATION_OPEN ? (
+                <div className="home-hero-actions home-hero-actions-open" aria-label="Primary actions">
+                  <button type="button" className="hero-btn hero-btn-primary" onClick={() => navigate('/register')}>
+                    Register <span aria-hidden="true">&rarr;</span>
+                  </button>
+                  <button type="button" className="hero-btn hero-btn-secondary" onClick={openHeroLogin}>
+                    Log in
+                  </button>
+                </div>
+                ) : (
                 <form className="home-waitlist-form" onSubmit={handleWaitlistSubmit} noValidate>
                   <div id="home-waitlist" className="home-waitlist-fields" aria-label="Waitlist information">
                     <input
@@ -705,6 +726,7 @@ export default function Home() {
                     </div>
                   )}
                 </form>
+                )}
               </>
             )}
           </div>
@@ -775,9 +797,15 @@ export default function Home() {
               <span>To Attend</span>
             </div>
             <div className="about-register">
-              <a href="#home-waitlist" className="hero-btn hero-btn-primary">
-                Waitlist now <span aria-hidden="true">&rarr;</span>
-              </a>
+              {REGISTRATION_OPEN ? (
+                <a href="/register" className="hero-btn hero-btn-primary" onClick={(event) => { event.preventDefault(); navigate('/register'); }}>
+                  Register now <span aria-hidden="true">&rarr;</span>
+                </a>
+              ) : (
+                <a href="#home-waitlist" className="hero-btn hero-btn-primary">
+                  Waitlist now <span aria-hidden="true">&rarr;</span>
+                </a>
+              )}
               <span>Kean University · Union, NJ</span>
             </div>
           </div>
