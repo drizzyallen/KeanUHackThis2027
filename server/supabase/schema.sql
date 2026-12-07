@@ -2,7 +2,7 @@
 -- KeanUHackThis Supabase schema — PART 1 of 2
 --   1. Profiles        (one per account, survives yearly resets)
 --   2. Registrations   (the form, one per account)
---   3. Resume storage  (optional image upload, private bucket)
+--   3. Resume storage  (optional PDF or image upload, private bucket)
 --
 -- Run this file FIRST, then team-system.sql.
 --
@@ -79,7 +79,7 @@ create table if not exists public.registrations (
   additional_info text,
   terms_accepted boolean not null check (terms_accepted = true),
 
-  -- Optional resume image. The file lives in the private 'resumes' storage
+  -- Optional resume (PDF or image). The file lives in the private 'resumes' storage
   -- bucket at "<user_id>/resume". The check makes it impossible to point a
   -- registration at somebody else's file.
   resume_path text check (resume_path is null or resume_path = user_id::text || '/resume'),
@@ -109,7 +109,7 @@ values (
   'resumes',
   false,
   5242880, -- 5 MB
-  array['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp',
+  array['application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/bmp',
         'image/tiff', 'image/heic', 'image/heif', 'image/avif']
 )
 on conflict (id) do update

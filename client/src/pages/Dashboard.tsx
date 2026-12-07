@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
+import './LightPages.css';
 import './Dashboard.css';
 import { SCHOOLS, MAJORS } from '../utils/data';
 import {
@@ -67,6 +68,7 @@ export default function Dashboard() {
   const majorWrapRef = useRef<HTMLDivElement>(null);
 
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showDeleteTeamModal, setShowDeleteTeamModal] = useState(false);
   const [showTeamStatusWarning, setShowTeamStatusWarning] = useState(false);
@@ -300,10 +302,10 @@ export default function Dashboard() {
     setToastType(type);
     if (toastRef.current) {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      gsap.to(toastRef.current, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" });
+      gsap.to(toastRef.current, { opacity: 1, x: 0, xPercent: -50, y: 0, duration: 0.3, ease: "power2.out" });
       toastTimerRef.current = setTimeout(() => {
         if (toastRef.current) {
-          gsap.to(toastRef.current, { opacity: 0, y: 20, duration: 0.3, ease: "power2.in" });
+          gsap.to(toastRef.current, { opacity: 0, x: 0, xPercent: -50, y: 20, duration: 0.3, ease: "power2.in" });
         }
       }, 3000);
     }
@@ -483,6 +485,7 @@ export default function Dashboard() {
             notes: refreshedSession.notes || "",
           });
           setSaving(false);
+          setEditing(false);
           showToast(diffs.length ? `${diffs.length} change${diffs.length !== 1 ? 's' : ''} saved` : "Nothing changed", diffs.length ? "success" : "");
           return;
         }
@@ -519,6 +522,7 @@ export default function Dashboard() {
       setSnapshot({ ...saved });
       populateForm(newSession);
       setSaving(false);
+      setEditing(false);
       showToast(diffs.length ? `${diffs.length} change${diffs.length !== 1 ? 's' : ''} saved` : "Nothing changed", diffs.length ? "success" : "");
     }).catch(() => {
       setSaving(false);
@@ -748,465 +752,484 @@ export default function Dashboard() {
     : [];
   const hasResume = Boolean(registration?.resume_path);
 
+  const trackLabel = TRACK_OPTIONS.find(t => t.value === session.track)?.label || session.track || "—";
+  const summaryItems: [string, string][] = [
+    ["Name", `${session.firstName || ""} ${session.lastName || ""}`.trim() || "—"],
+    ["Email", session.email || "—"],
+    ["Phone", session.phone || "—"],
+    ["Age", session.age ? String(session.age) : "—"],
+    ["School", session.school || "—"],
+    ["Major", session.major || "—"],
+    ["Year", session.year || "—"],
+    ["Level", session.level || "—"],
+    ["Track", trackLabel],
+    ["T-Shirt", session.tshirt || "—"],
+    ["Team Status", session.teamStatus || "—"],
+    ["Dietary", session.dietary || "None"],
+  ];
+
+  const cancelEditing = () => {
+    populateForm(session);
+    setEditing(false);
+  };
+
   return (
-    <div className="page-wrap" style={{ paddingTop: '78px', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <nav className="site-nav" id="site-nav">
-        <Link to="/" className="nav-logo">
-          <img src="/uploads/hackathon_logo2026.png" alt="KeanUHackThis logo" />
-          <span className="nav-logo-text">KeanUHackThis</span>
+    <div className="kp-page kd">
+      <header className="kp-topbar">
+        <Link to="/" className="kp-logo">
+          <img src="/uploads/hackathon_logo2026.png" alt="" />
+          <span>KeanUHackThis</span>
         </Link>
-        <div className="nav-right">
-          <span className="nav-greeting" id="nav-greeting">Hi, {session.firstName}</span>
-          <button className="nav-logout" id="logoutBtn" onClick={handleLogout}>Log Out</button>
-        </div>
-      </nav>
+        <button type="button" className="hero-btn hero-btn-secondary kp-btn-sm" id="logoutBtn" onClick={handleLogout}>
+          Log out
+        </button>
+      </header>
 
-      <div className={`cancelled-banner ${isCancelled ? 'show' : ''}`} id="cancelled-banner">
-        Your registration has been cancelled. Re-register any time at <Link to="/register" style={{ color: 'var(--error)', textDecoration: 'underline' }}>register here</Link>.
-      </div>
+      <main className="kp-main">
+        <section className="kd-hero" id="dash-hero">
+          <p className="kp-kicker">KeanUHackThis 2027 · My Dashboard</p>
+          <h1 className="kp-title" id="dash-title">
+            <span>Hi,</span> <strong>{session.firstName || "Hacker"}!</strong>
+          </h1>
+          <span className={`kp-pill kd-status ${isCancelled ? 'is-bad' : ''}`} id="status-chip">
+            <span className="dot"></span>
+            <span id="status-text">{isCancelled ? (sessionStatus === "cancelled" ? 'Cancelled' : 'Not registered') : hasRegistration ? 'Registered' : 'No Registration'}</span>
+          </span>
+        </section>
 
-      <div className="dash-hero" id="dash-hero">
-        <div className="dash-hero-bg"></div>
-        <div className="dash-hero-inner">
-          <div>
-            <p className="dash-eyebrow">KeanUHackThis 2027 — My Registration</p>
-            <h1 className="dash-title" id="dash-title">Hi, {session.firstName}.</h1>
-            <div className={`status-chip ${isCancelled ? 'cancelled' : 'registered'}`} id="status-chip">
-              <div className="dot"></div>
-              <span id="status-text">{isCancelled ? 'Cancelled' : hasRegistration ? 'Registered' : 'No Registration'}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="dash-body" id="dash-body">
-        
-        <div className="dash-card" id="card-details">
-          <div className="card-head"><span className="card-head-title">Registration Details</span></div>
-          <div className="card-body">
-            <div className="info-grid">
-              <div className="info-item"><span className="info-label">Name</span><span className="info-val">{session.firstName} {session.lastName}</span></div>
-              <div className="info-item"><span className="info-label">Email</span><span className="info-val">{session.email}</span></div>
-              <div className="info-item"><span className="info-label">Gender</span><span className="info-val">{session.gender || "N/A"}</span></div>
-              <div className="info-item"><span className="info-label">Heard From</span><span className="info-val">{session.hearAbout || "N/A"}</span></div>
-              <div className="info-item"><span className="info-label">School</span><span className="info-val">{session.school || "—"}</span></div>
-              <div className="info-item"><span className="info-label">Major</span><span className="info-val">{session.major || "—"}</span></div>
-              <div className="info-item"><span className="info-label">Year</span><span className="info-val">{session.year || "—"}</span></div>
-              <div className="info-item"><span className="info-label">Experience</span><span className="info-val">{session.level || "—"}</span></div>
-              <div className="info-item"><span className="info-label">Age</span><span className="info-val">{session.age || "—"}</span></div>
-              <div className="info-item"><span className="info-label">Phone</span><span className="info-val">{session.phone || "—"}</span></div>
-            </div>
-          </div>
-        </div>
-
-        {isCancelled ? (
-          <div className="dash-card" id="card-cancelled" style={{ borderColor: 'rgba(224,92,92,0.2)' }}>
-            <div className="cancelled-card-body">
-              <div className="cancelled-card-icon">✗</div>
-              <h2 className="cancelled-card-title">{sessionStatus === "cancelled" ? "Registration Cancelled" : "You're Not Registered"}</h2>
-              <p className="cancelled-card-sub">
+        <div className="kd-body" id="dash-body">
+          {isCancelled ? (
+            <div className="kp-card dash-card kd-center" id="card-cancelled">
+              <h2 className="kp-card-title">
+                {sessionStatus === "cancelled" ? "Registration cancelled" : "You're not registered"}
+              </h2>
+              <p className="kp-text kp-muted">
                 {sessionStatus === "cancelled"
                   ? "Your spot at KeanUHackThis 2027 has been released. If you'd like to attend, you can re-register while spots are still available."
                   : "Your account exists, but there's no registration on it. Finish registering to secure your spot."}
               </p>
-              <Link to="/register" className="btn-reregister">Re-register →</Link>
+              <div className="kp-actions kd-center-actions">
+                <Link to="/register" className="hero-btn hero-btn-primary">
+                  Register now <span aria-hidden="true">&rarr;</span>
+                </Link>
+              </div>
             </div>
-          </div>
-        ) : (
-          <>
-            {teamInfo && (
-              <div className="dash-card" id="card-team-roster">
-                <div className="card-head">
-                  <span className="card-head-title">Team</span>
-                  <span className="card-head-note">{teamInfo.memberCount} / {teamInfo.maxMembers} Members</span>
-                </div>
-                <div className="card-body">
-                  <div className="team-roster-head">
-                    <div>
-                      <div className="team-roster-name">{teamInfo.teamName}</div>
-                      <div className="team-roster-meta">Creator: {teamInfo.creatorName}</div>
-                    </div>
-                    {teamInfo.isCreator ? (
-                      <button className="btn-danger" onClick={() => setShowDeleteTeamModal(true)}>Delete Team</button>
-                    ) : (
-                      <button className="btn-danger" onClick={() => setShowLeaveTeamModal(true)}>Leave Team</button>
-                    )}
+          ) : (
+            <>
+              {teamInfo && (
+                <div className="kp-card dash-card" id="card-team-roster">
+                  <div className="kp-card-head">
+                    <h2 className="kp-card-title">Your Team</h2>
+                    <span className="kp-pill">{teamInfo.memberCount} / {teamInfo.maxMembers} members</span>
                   </div>
 
+                  <div className="kd-team-name">{teamInfo.teamName}</div>
+                  <p className="kp-text kp-muted kd-team-meta">Creator: {teamInfo.creatorName}</p>
+
                   {teamInfo.isCreator && teamInfo.teamCode && (
-                    <div className="team-code-box">
-                      <div>
-                        <div className="team-code-label">Team code (case-sensitive)</div>
-                        <div className="team-code-value">{teamInfo.teamCode}</div>
+                    <div className="kp-box kd-code-box">
+                      <span className="kp-label">Team code (case-sensitive)</span>
+                      <div className="kp-code-row">
+                        <span className="kp-code">{teamInfo.teamCode}</span>
+                        <button type="button" className="hero-btn hero-btn-tertiary kp-btn-sm" onClick={copyTeamCode}>
+                          {codeCopied ? 'Copied!' : 'Copy code'}
+                        </button>
                       </div>
-                      <button className="btn-outline" onClick={copyTeamCode}>{codeCopied ? 'Copied!' : 'Copy'}</button>
                     </div>
                   )}
 
-                  <div className="team-member-list">
+                  <ol className="kd-slots">
                     {rosterSlots.map((member: any, index: number) => member ? (
-                      <div className="team-member-row" key={member.userId}>
-                        <div>
-                          <div className="team-member-name">
-                            <span className="team-slot-num">#{index + 1}</span>
-                            {member.name}{member.isCreator ? ' · Creator' : ''}
+                      <li className="kd-slot" key={member.userId}>
+                        <span className="kd-slot-num">{index + 1}</span>
+                        <div className="kd-slot-info">
+                          <div className="kd-slot-name">
+                            {member.name}
+                            {member.isCreator && <span className="kd-tag">Creator</span>}
                           </div>
-                          <div className="team-member-email">{member.email || 'Email unavailable'}</div>
+                          <div className="kd-slot-email">{member.email || 'Email unavailable'}</div>
                         </div>
                         {teamInfo.isCreator && !member.isCreator && (
-                          <button className="btn-outline" onClick={() => handleRemoveTeamMember(member.userId)}>Remove</button>
+                          <button type="button" className="hero-btn hero-btn-tertiary kp-btn-sm kp-btn-danger" onClick={() => handleRemoveTeamMember(member.userId)}>
+                            Remove
+                          </button>
                         )}
-                      </div>
+                      </li>
                     ) : (
-                      <div className="team-member-row team-slot-empty" key={`empty-${index}`}>
-                        <div className="team-member-name">
-                          <span className="team-slot-num">#{index + 1}</span>
-                          Open slot
+                      <li className="kd-slot is-empty" key={`empty-${index}`}>
+                        <span className="kd-slot-num">{index + 1}</span>
+                        <div className="kd-slot-info">
+                          <div className="kd-slot-name">Open slot</div>
                         </div>
+                      </li>
+                    ))}
+                  </ol>
+
+                  <div className="kp-actions kd-card-foot">
+                    {teamInfo.isCreator ? (
+                      <button type="button" className="hero-btn hero-btn-tertiary kp-btn-sm kp-btn-danger" onClick={() => setShowDeleteTeamModal(true)}>
+                        Delete team
+                      </button>
+                    ) : (
+                      <button type="button" className="hero-btn hero-btn-tertiary kp-btn-sm kp-btn-danger" onClick={() => setShowLeaveTeamModal(true)}>
+                        Leave team
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="kp-card dash-card" id="card-team">
+                <div className="kp-card-head">
+                  <h2 className="kp-card-title">{editing ? 'Edit Details' : 'My Registration'}</h2>
+                  {!editing && (
+                    <button type="button" className="hero-btn hero-btn-secondary kp-btn-sm" onClick={() => setEditing(true)}>
+                      Edit details
+                    </button>
+                  )}
+                </div>
+
+                {!editing ? (
+                  <dl className="kd-summary">
+                    {summaryItems.map(([label, value]) => (
+                      <div className={`kd-summary-item ${label === 'Email' ? 'is-wide' : ''}`} key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <div className="kd-form">
+                    <div className="edit-grid">
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-firstName">First Name</label>
+                        <input type="text" id="d-firstName" value={firstName} onChange={e => setFirstName(e.target.value)} />
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-lastName">Last Name</label>
+                        <input type="text" id="d-lastName" value={lastName} onChange={e => setLastName(e.target.value)} />
+                      </div>
+
+                      <div className="field-group full">
+                        <label className="field-label" htmlFor="d-email">Email (can't be changed)</label>
+                        <input type="email" id="d-email" value={session.email} disabled readOnly />
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-phone">Phone</label>
+                        <input type="tel" id="d-phone" value={phone} onChange={e => setPhone(e.target.value)} placeholder="(555) 123-4567" />
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-age">Age</label>
+                        <input type="number" id="d-age" value={age} onChange={e => setAge(e.target.value)} min="18" max="99" />
+                      </div>
+
+                      <div className="field-group field-autocomplete" ref={schoolWrapRef}>
+                        <label className="field-label" htmlFor="d-school">University / School</label>
+                        <input type="text" id="d-school" value={school} onChange={e => handleSchoolChange(e.target.value)} placeholder="Search university..." autoComplete="off" />
+                        <div className={`autocomplete-list ${showSchoolMatches ? 'open' : ''}`}>
+                          {schoolMatches.map((m, idx) => (
+                            <div key={idx} className="autocomplete-item" onClick={() => {
+                              setSchool(m.n);
+                              setShowSchoolMatches(false);
+                            }}>
+                              {m.n}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="field-group field-autocomplete" ref={majorWrapRef}>
+                        <label className="field-label" htmlFor="d-major">Major</label>
+                        <input type="text" id="d-major" value={major} onChange={e => handleMajorChange(e.target.value)} placeholder="Search major..." autoComplete="off" />
+                        <div className={`autocomplete-list ${showMajorMatches ? 'open' : ''}`}>
+                          {majorMatches.map((m, idx) => (
+                            <div key={idx} className="autocomplete-item" onClick={() => {
+                              setMajor(m.n);
+                              setShowMajorMatches(false);
+                            }}>
+                              {m.n}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-year">Year of Study</label>
+                        <select id="d-year" value={year} onChange={e => setYear(e.target.value)}>
+                          <option value="Freshman">Freshman</option>
+                          <option value="Sophomore">Sophomore</option>
+                          <option value="Junior">Junior</option>
+                          <option value="Senior">Senior</option>
+                          <option value="Graduate">Graduate</option>
+                        </select>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-level">Level of Study</label>
+                        <select id="d-level" value={level} onChange={e => setLevel(e.target.value)}>
+                          <option value="Undergraduate">Undergraduate</option>
+                          <option value="Graduate">Graduate</option>
+                          <option value="Bootcamp/Other">Bootcamp / Other</option>
+                        </select>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-teamStatus">Team Status</label>
+                        <select id="d-teamStatus" value={teamStatus} onChange={e => handleTeamStatusChange(e.target.value)}>
+                          <option value="Solo">Solo (No team yet)</option>
+                          <option value="Find at event">I want to find a team at the event</option>
+                          <option value="Create a Team">Create a Team</option>
+                          <option value="Join a Team">Join an Existing Team</option>
+                        </select>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-track">Preferred Track</label>
+                        <select id="d-track" value={track} onChange={e => setTrack(e.target.value)}>
+                          {!track && <option value="">Select a track...</option>}
+                          {TRACK_OPTIONS.map(t => (
+                            <option key={t.value} value={t.value}>{t.label}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className={`team-extra ${teamStatus === 'Create a Team' ? 'visible' : ''}`} id="d-team-extra">
+                        <div className="field-group">
+                          <label className="field-label" htmlFor="d-teamName">Team Name</label>
+                          <input type="text" id="d-teamName" placeholder="e.g. ByteStorm" value={teamName} onChange={e => setTeamName(e.target.value)} maxLength={TEAM_NAME_MAX_LENGTH} />
+                          <span className="field-hint">
+                            {teamInfo?.isCreator
+                              ? 'Changing the name keeps the same team code.'
+                              : "You'll be member #1 and get a 6-character code to share after you save."}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className={`team-extra ${teamStatus === 'Join a Team' ? 'visible' : ''}`}>
+                        <div className="field-group">
+                          <label className="field-label" htmlFor="d-teamCode">Team Code</label>
+                          <input
+                            type="text"
+                            id="d-teamCode"
+                            className="kd-code-input"
+                            placeholder="e.g. aB3dE9"
+                            value={teamCode}
+                            onChange={e => setTeamCode(e.target.value)}
+                            maxLength={6}
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                          />
+                          <span className="field-hint">
+                            {teamInfo && !teamInfo.isCreator
+                              ? `You're on ${teamInfo.teamName}. Only enter a code if you want to switch teams.`
+                              : "Enter the code your team creator shared with you. It's case-sensitive."}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-tshirt">T-Shirt Size</label>
+                        <select id="d-tshirt" value={tshirt} onChange={e => setTshirt(e.target.value)}>
+                          <option value="S">S</option><option value="M">M</option>
+                          <option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
+                        </select>
+                      </div>
+
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="d-gender">Gender</label>
+                        <select id="d-gender" value={gender} onChange={e => setGender(e.target.value)}>
+                          <option value="">Prefer not to say</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Non-binary">Non-binary</option>
+                          <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                      </div>
+
+                      <div className="field-group full">
+                        <label className="field-label" htmlFor="d-hearAbout">How did you hear about us?</label>
+                        <select id="d-hearAbout" value={hearAbout} onChange={e => setHearAbout(e.target.value)}>
+                          <option value="">Select one...</option>
+                          <option value="Friend/Teammate">Friend / Teammate</option>
+                          <option value="Professor/Class">Professor / Class</option>
+                          <option value="Social Media">Social Media</option>
+                          <option value="Campus Flyer">Campus Flyer</option>
+                          <option value="Club/Organization">Club / Organization</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+
+                      <div className="field-group full">
+                        <span className="field-label">Dietary Restrictions / Allergies</span>
+                        <div className="dietary-grid">
+                          {DIETARY_OPTIONS.map(d => (
+                            <label className="diet-check" key={d}>
+                              <input type="checkbox" checked={dietary.includes(d)} onChange={e => handleDietaryChange(d, e.target.checked)} /> {d}
+                            </label>
+                          ))}
+                        </div>
+                        <div className={`dietary-other-wrap ${dietary.includes("Other") ? 'visible' : ''}`}>
+                          <input type="text" aria-label="Other dietary restriction" placeholder="Please specify…" value={dietaryOtherText} onChange={e => setDietaryOtherText(e.target.value)} />
+                        </div>
+                      </div>
+
+                      <div className="field-group full">
+                        <label className="field-label" htmlFor="d-notes">Anything else we should know?</label>
+                        <textarea id="d-notes" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Accommodations, special hardware requests, etc."></textarea>
+                      </div>
+                    </div>
+
+                    {creatorLeavingTeam && (
+                      <div className="kp-notice is-danger">
+                        Saving this will delete your current team and remove every teammate from it.
+                      </div>
+                    )}
+                    {memberLeavingTeam && (
+                      <div className="kp-notice is-danger">
+                        Saving this will remove you from {teamInfo.teamName}.
+                      </div>
+                    )}
+                    {memberSwitchingTeam && (
+                      <div className="kp-notice is-danger">
+                        Saving this will move you from {teamInfo.teamName} to the team with this code.
+                      </div>
+                    )}
+
+                    <div className="kp-actions">
+                      <button type="button" className="hero-btn hero-btn-primary" onClick={handleSave} disabled={saving}>
+                        {saving ? 'Saving...' : 'Save changes'}
+                      </button>
+                      <button type="button" className="hero-btn hero-btn-tertiary" onClick={cancelEditing} disabled={saving}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {showDiff && (
+                  <div className="kd-diff">
+                    <div className="kd-diff-title">
+                      {changes.length === 0 ? 'No changes detected' : `${changes.length} change${changes.length !== 1 ? 's' : ''} saved`}
+                    </div>
+                    {changes.map((c, i) => (
+                      <div className="kd-diff-row" key={i}>
+                        <span className="kd-diff-label">{c.label}</span>
+                        <span className="kd-diff-old">{c.from}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                        <span className="kd-diff-new">{c.to}</span>
                       </div>
                     ))}
                   </div>
-                </div>
+                )}
               </div>
-            )}
 
-            <div className="dash-card" id="card-team">
-              <div className="card-head">
-                <span className="card-head-title">Edit Registration</span>
-                <span className="card-head-note">Email locked</span>
-              </div>
-              <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                
-                <div className="edit-grid">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-firstName">First Name</label>
-                    <input type="text" id="d-firstName" value={firstName} onChange={e => setFirstName(e.target.value)} />
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-lastName">Last Name</label>
-                    <input type="text" id="d-lastName" value={lastName} onChange={e => setLastName(e.target.value)} />
-                  </div>
-
-                  <div className="field-group full">
-                    <label className="field-label" htmlFor="d-email">Email</label>
-                    <input type="email" id="d-email" value={session.email} disabled readOnly />
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-phone">Phone</label>
-                    <input type="tel" id="d-phone" value={phone} onChange={e => setPhone(e.target.value)} placeholder="(555) 123-4567" />
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-age">Age</label>
-                    <input type="number" id="d-age" value={age} onChange={e => setAge(e.target.value)} min="18" max="99" />
-                  </div>
-
-                  <div className="field-group field-autocomplete" ref={schoolWrapRef}>
-                    <label className="field-label" htmlFor="d-school">University / School</label>
-                    <input type="text" id="d-school" value={school} onChange={e => handleSchoolChange(e.target.value)} placeholder="Search university..." autoComplete="off" />
-                    <div className={`autocomplete-list ${showSchoolMatches ? 'open' : ''}`}>
-                      {schoolMatches.map((m, idx) => (
-                        <div key={idx} className="autocomplete-item" onClick={() => {
-                          setSchool(m.n);
-                          setShowSchoolMatches(false);
-                        }}>
-                          {m.n}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="field-group field-autocomplete" ref={majorWrapRef}>
-                    <label className="field-label" htmlFor="d-major">Major</label>
-                    <input type="text" id="d-major" value={major} onChange={e => handleMajorChange(e.target.value)} placeholder="Search major..." autoComplete="off" />
-                    <div className={`autocomplete-list ${showMajorMatches ? 'open' : ''}`}>
-                      {majorMatches.map((m, idx) => (
-                        <div key={idx} className="autocomplete-item" onClick={() => {
-                          setMajor(m.n);
-                          setShowMajorMatches(false);
-                        }}>
-                          {m.n}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-year">Year of Study</label>
-                    <select id="d-year" value={year} onChange={e => setYear(e.target.value)}>
-                      <option value="Freshman">Freshman</option>
-                      <option value="Sophomore">Sophomore</option>
-                      <option value="Junior">Junior</option>
-                      <option value="Senior">Senior</option>
-                      <option value="Graduate">Graduate</option>
-                    </select>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-level">Level of Study</label>
-                    <select id="d-level" value={level} onChange={e => setLevel(e.target.value)}>
-                      <option value="Undergraduate">Undergraduate</option>
-                      <option value="Graduate">Graduate</option>
-                      <option value="Bootcamp/Other">Bootcamp / Other</option>
-                    </select>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-teamStatus">Team Status</label>
-                    <select id="d-teamStatus" value={teamStatus} onChange={e => handleTeamStatusChange(e.target.value)}>
-                      <option value="Solo">Solo (No team yet)</option>
-                      <option value="Find at event">I want to find a team at the event</option>
-                      <option value="Create a Team">Create a Team</option>
-                      <option value="Join a Team">Join an Existing Team</option>
-                    </select>
-                  </div>
-                  
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-track">Preferred Track</label>
-                    <select id="d-track" value={track} onChange={e => setTrack(e.target.value)}>
-                      {!track && <option value="">Select a track...</option>}
-                      {TRACK_OPTIONS.map(t => (
-                        <option key={t.value} value={t.value}>{t.label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-tshirt">T-Shirt Size</label>
-                    <select id="d-tshirt" value={tshirt} onChange={e => setTshirt(e.target.value)}>
-                      <option value="S">S</option><option value="M">M</option>
-                      <option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option>
-                    </select>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-gender">Gender</label>
-                    <select id="d-gender" value={gender} onChange={e => setGender(e.target.value)}>
-                      <option value="">Prefer not to say</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Non-binary">Non-binary</option>
-                      <option value="Prefer not to say">Prefer not to say</option>
-                    </select>
-                  </div>
-
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="d-hearAbout">How did you hear about us?</label>
-                    <select id="d-hearAbout" value={hearAbout} onChange={e => setHearAbout(e.target.value)}>
-                      <option value="">Select one...</option>
-                      <option value="Friend/Teammate">Friend / Teammate</option>
-                      <option value="Professor/Class">Professor / Class</option>
-                      <option value="Social Media">Social Media</option>
-                      <option value="Campus Flyer">Campus Flyer</option>
-                      <option value="Club/Organization">Club / Organization</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-
-                  <div className={`team-extra ${teamStatus === 'Create a Team' ? 'visible' : ''}`} id="d-team-extra">
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="d-teamName">Team Name</label>
-                      <input type="text" id="d-teamName" placeholder="e.g. ByteStorm" value={teamName} onChange={e => setTeamName(e.target.value)} maxLength={TEAM_NAME_MAX_LENGTH} />
-                      <span className="field-hint">
-                        {teamInfo?.isCreator
-                          ? 'Changing the name keeps the same team code.'
-                          : "You'll be member #1 and get a 6-character code to share after you save."}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className={`team-extra ${teamStatus === 'Join a Team' ? 'visible' : ''}`}>
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="d-teamCode">Team Code</label>
-                      <input
-                        type="text"
-                        id="d-teamCode"
-                        placeholder="e.g. aB3dE9"
-                        value={teamCode}
-                        onChange={e => setTeamCode(e.target.value)}
-                        maxLength={6}
-                        autoComplete="off"
-                        autoCapitalize="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        style={{ fontFamily: '"JetBrains Mono", monospace', letterSpacing: '0.15em' }}
-                      />
-                      <span className="field-hint">
-                        {teamInfo && !teamInfo.isCreator
-                          ? `You're on ${teamInfo.teamName}. Only enter a code if you want to switch teams.`
-                          : "Enter the code your team creator shared with you. It's case-sensitive."}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="field-group full">
-                    <label className="field-label">Dietary Restrictions / Allergies</label>
-                    <div className="dietary-grid">
-                      {DIETARY_OPTIONS.map(d => (
-                        <label className="diet-check" key={d}>
-                          <input type="checkbox" checked={dietary.includes(d)} onChange={e => handleDietaryChange(d, e.target.checked)} /> {d}
-                        </label>
-                      ))}
-                    </div>
-                    <div className={`dietary-other-wrap ${dietary.includes("Other") ? 'visible' : ''}`}>
-                      <input type="text" placeholder="Please specify…" value={dietaryOtherText} onChange={e => setDietaryOtherText(e.target.value)} />
-                    </div>
-                  </div>
-
-                  <div className="field-group full">
-                    <label className="field-label" htmlFor="d-notes">Anything else we should know?</label>
-                    <textarea id="d-notes" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Accommodations, special hardware requests, etc."></textarea>
-                  </div>
+              <div className="kp-card dash-card" id="card-resume">
+                <div className="kp-card-head">
+                  <h2 className="kp-card-title">Resume</h2>
+                  <span className="kp-pill">Optional</span>
                 </div>
-
-                <div className="card-actions">
-                  <button className="btn-save" onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save Changes'}</button>
-                  {creatorLeavingTeam && (
-                    <div className="team-change-warning">
-                      Saving this will delete your current team and remove every teammate from it.
-                    </div>
-                  )}
-                  {memberLeavingTeam && (
-                    <div className="team-change-warning">
-                      Saving this will remove you from {teamInfo.teamName}.
-                    </div>
-                  )}
-                  {memberSwitchingTeam && (
-                    <div className="team-change-warning">
-                      Saving this will move you from {teamInfo.teamName} to the team with this code.
-                    </div>
-                  )}
-                </div>
-
-                <div className={`save-diff ${showDiff ? 'visible' : ''}`}>
-                  {changes.length === 0 ? (
-                    <div className="save-diff-title">✓ &nbsp;No changes detected</div>
-                  ) : (
-                    <>
-                      <div className="save-diff-title">✓ &nbsp;{changes.length} change{changes.length !== 1 ? 's' : ''} updated</div>
-                      {changes.map((c, i) => (
-                        <div className="diff-row" key={i}>
-                          <span className="diff-label">{c.label}</span>
-                          <span className="diff-old">{c.from}</span>
-                          <span className="diff-arrow">&nbsp;→&nbsp;</span>
-                          <span className="diff-new">{c.to}</span>
-                        </div>
-                      ))}
-                    </>
-                  )}
-                </div>
-
-              </div>
-            </div>
-
-            <div className="dash-card" id="card-resume">
-              <div className="card-head">
-                <span className="card-head-title">Resume</span>
-                <span className="card-head-note">Optional</span>
-              </div>
-              <div className="card-body" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-                <div>
-                  <p style={{ fontSize: '14px', color: 'var(--text)', fontWeight: 600, marginBottom: '4px' }}>
-                    {hasResume ? 'Resume on file' : 'No resume uploaded'}
-                  </p>
-                  <p style={{ fontSize: '13px', color: 'var(--dim)', lineHeight: 1.5 }}>
-                    {hasResume && registration?.resume_uploaded_at
-                      ? `Uploaded ${new Date(registration.resume_uploaded_at).toLocaleDateString()}. `
-                      : ''}
-                    Image files only (PNG, JPG, WEBP, HEIC...), max 5 MB.
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                  <input ref={resumeInputRef} type="file" accept={RESUME_ACCEPT} onChange={handleResumeUpload} style={{ display: 'none' }} />
-                  {hasResume && (
-                    <button className="btn-outline" onClick={handleResumeView} disabled={resumeBusy}>View</button>
-                  )}
-                  <button className="btn-save" onClick={() => resumeInputRef.current?.click()} disabled={resumeBusy}>
-                    {resumeBusy ? 'Working...' : hasResume ? 'Replace' : 'Upload'}
+                <p className="kp-text">
+                  <strong>{hasResume ? 'Resume on file' : 'No resume uploaded'}</strong>
+                  {hasResume && registration?.resume_uploaded_at
+                    ? ` · uploaded ${new Date(registration.resume_uploaded_at).toLocaleDateString()}`
+                    : ''}
+                </p>
+                <p className="kp-text kp-muted kd-small">PDF or image (PNG, JPG, WEBP, HEIC...), max 5 MB.</p>
+                <input ref={resumeInputRef} type="file" accept={RESUME_ACCEPT} onChange={handleResumeUpload} hidden />
+                <div className="kp-actions kd-card-foot">
+                  <button type="button" className="hero-btn hero-btn-primary kp-btn-sm" onClick={() => resumeInputRef.current?.click()} disabled={resumeBusy}>
+                    {resumeBusy ? 'Working...' : hasResume ? 'Replace' : 'Upload resume'}
                   </button>
                   {hasResume && (
-                    <button className="btn-danger" onClick={handleResumeRemove} disabled={resumeBusy}>Remove</button>
+                    <button type="button" className="hero-btn hero-btn-tertiary kp-btn-sm" onClick={handleResumeView} disabled={resumeBusy}>
+                      View
+                    </button>
+                  )}
+                  {hasResume && (
+                    <button type="button" className="hero-btn hero-btn-tertiary kp-btn-sm kp-btn-danger" onClick={handleResumeRemove} disabled={resumeBusy}>
+                      Remove
+                    </button>
                   )}
                 </div>
               </div>
+
+              <p className="kd-cancel-row">
+                Can't make it anymore?{' '}
+                <button type="button" className="kp-link-btn" onClick={() => setShowCancelModal(true)}>
+                  Cancel my registration
+                </button>
+              </p>
+            </>
+          )}
+        </div>
+      </main>
+
+      {showCancelModal && (
+        <div className="kd-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="kd-modal-cancel">
+          <div className="kp-card kd-modal">
+            <h2 className="kp-card-title" id="kd-modal-cancel">Cancel your registration?</h2>
+            <p className="kp-text">This will remove your spot at KeanUHackThis 2027. Your account stays, and you can re-register if spots are still available.</p>
+            <div className="kp-actions">
+              <button type="button" className="hero-btn hero-btn-tertiary kp-btn-danger" onClick={handleCancelRegistration} disabled={cancelling}>
+                {cancelling ? 'Cancelling...' : 'Yes, cancel it'}
+              </button>
+              <button type="button" className="hero-btn hero-btn-primary" onClick={() => setShowCancelModal(false)}>Keep my spot</button>
             </div>
+          </div>
+        </div>
+      )}
 
-            <div className="dash-card" id="card-danger" style={{ borderColor: 'rgba(224,92,92,0.15)' }}>
-              <div className="card-head" style={{ borderColor: 'rgba(224,92,92,0.15)' }}>
-                <span className="card-head-title" style={{ color: 'rgba(224,92,92,0.6)' }}>Danger Zone</span>
-              </div>
-              <div className="card-body" style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '20px', flexWrap: 'wrap' }}>
-                <div>
-                  <p style={{ fontSize: '14px', color: 'var(--text)', fontWeight: 600, marginBottom: '4px' }}>Cancel Registration</p>
-                  <p style={{ fontSize: '13px', color: 'var(--dim)', lineHeight: 1.5 }}>Permanently cancel your spot. You can re-register if spots are still available.</p>
-                </div>
-                <button className="btn-danger" onClick={() => setShowCancelModal(true)}>Cancel Registration</button>
-              </div>
+      {showTeamStatusWarning && (
+        <div className="kd-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="kd-modal-status">
+          <div className="kp-card kd-modal">
+            <h2 className="kp-card-title" id="kd-modal-status">Leave Create a Team?</h2>
+            <p className="kp-text">
+              Your team will be deleted and teammates will not be in it if you go {pendingTeamStatus || "with this option"}. This will only happen after you save changes.
+            </p>
+            <div className="kp-actions">
+              <button type="button" className="hero-btn hero-btn-tertiary kp-btn-danger" onClick={confirmTeamStatusChange}>Continue anyway</button>
+              <button type="button" className="hero-btn hero-btn-primary" onClick={() => setShowTeamStatusWarning(false)}>Keep my team</button>
             </div>
-          </>
-        )}
-      </div>
-
-      <div className={`modal-overlay ${showCancelModal ? 'open' : ''}`}>
-        <div className="modal">
-          <p className="modal-title">Cancel your registration?</p>
-          <p className="modal-body">This will remove your spot at KeanUHackThis 2027. A confirmation email will be sent. You can re-register if spots are still available.</p>
-          <div className="modal-actions">
-            <button className="btn-danger" onClick={handleCancelRegistration} disabled={cancelling} style={{ flex: 1, justifyContent: 'center' }}>
-              {cancelling ? 'Cancelling...' : 'Yes, cancel it'}
-            </button>
-            <button className="btn-outline" onClick={() => setShowCancelModal(false)} style={{ flex: 1, textAlign: 'center' }}>Keep my spot</button>
           </div>
         </div>
-      </div>
+      )}
 
-      <div className={`modal-overlay ${showTeamStatusWarning ? 'open' : ''}`}>
-        <div className="modal">
-          <p className="modal-title">Leave Create a Team?</p>
-          <p className="modal-body">
-            Your team will be deleted and teammates will not be in it if you go {pendingTeamStatus || "with this option"}. This will only happen after you save changes.
-          </p>
-          <div className="modal-actions">
-            <button className="btn-danger" onClick={confirmTeamStatusChange} style={{ flex: 1, justifyContent: 'center' }}>
-              Continue anyway
-            </button>
-            <button className="btn-outline" onClick={() => setShowTeamStatusWarning(false)} style={{ flex: 1, textAlign: 'center' }}>Cancel</button>
+      {showDeleteTeamModal && (
+        <div className="kd-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="kd-modal-delete">
+          <div className="kp-card kd-modal">
+            <h2 className="kp-card-title" id="kd-modal-delete">Delete this team?</h2>
+            <p className="kp-text">This will permanently delete the team and remove every teammate from it. This cannot be undone.</p>
+            <div className="kp-actions">
+              <button type="button" className="hero-btn hero-btn-tertiary kp-btn-danger" onClick={handleDeleteTeam} disabled={deletingTeam}>
+                {deletingTeam ? 'Deleting...' : 'Delete team'}
+              </button>
+              <button type="button" className="hero-btn hero-btn-primary" onClick={() => setShowDeleteTeamModal(false)}>Keep team</button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      <div className={`modal-overlay ${showDeleteTeamModal ? 'open' : ''}`}>
-        <div className="modal">
-          <p className="modal-title">Delete this team?</p>
-          <p className="modal-body">This will permanently delete the team and remove every teammate from it. This cannot be undone.</p>
-          <div className="modal-actions">
-            <button className="btn-danger" onClick={handleDeleteTeam} disabled={deletingTeam} style={{ flex: 1, justifyContent: 'center' }}>
-              {deletingTeam ? 'Deleting...' : 'Delete team'}
-            </button>
-            <button className="btn-outline" onClick={() => setShowDeleteTeamModal(false)} style={{ flex: 1, textAlign: 'center' }}>Cancel</button>
+      {showLeaveTeamModal && (
+        <div className="kd-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="kd-modal-leave">
+          <div className="kp-card kd-modal">
+            <h2 className="kp-card-title" id="kd-modal-leave">Leave {teamInfo?.teamName || 'this team'}?</h2>
+            <p className="kp-text">You'll be removed from the team and your team status will change to Solo. To rejoin, you'll need the team code from the creator again (if there's still room).</p>
+            <div className="kp-actions">
+              <button type="button" className="hero-btn hero-btn-tertiary kp-btn-danger" onClick={handleLeaveTeam} disabled={leavingTeam}>
+                {leavingTeam ? 'Leaving...' : 'Leave team'}
+              </button>
+              <button type="button" className="hero-btn hero-btn-primary" onClick={() => setShowLeaveTeamModal(false)}>Stay</button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      <div className={`modal-overlay ${showLeaveTeamModal ? 'open' : ''}`}>
-        <div className="modal">
-          <p className="modal-title">Leave {teamInfo?.teamName || 'this team'}?</p>
-          <p className="modal-body">You'll be removed from the team and your team status will change to Solo. To rejoin, you'll need the team code from the creator again (if there's still room).</p>
-          <div className="modal-actions">
-            <button className="btn-danger" onClick={handleLeaveTeam} disabled={leavingTeam} style={{ flex: 1, justifyContent: 'center' }}>
-              {leavingTeam ? 'Leaving...' : 'Leave team'}
-            </button>
-            <button className="btn-outline" onClick={() => setShowLeaveTeamModal(false)} style={{ flex: 1, textAlign: 'center' }}>Cancel</button>
-          </div>
-        </div>
-      </div>
-
-      <div className={`toast ${toastType}`} ref={toastRef}>{toastMsg}</div>
+      <div className={`kd-toast ${toastType}`} ref={toastRef} role="status" aria-live="polite">{toastMsg}</div>
     </div>
   );
 }
-
-
-

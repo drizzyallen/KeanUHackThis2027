@@ -1,0 +1,372 @@
+/* =====================================================================
+   Registration form (light homepage style). Shared look + form inputs
+   live in LightPages.css. Everything here is scoped under .kr.
+   ===================================================================== */
+
+.kr .kr-main {
+  max-width: 760px;
+}
+
+.kr .kr-hero-sub {
+  margin-top: 6px;
+  font-weight: 800;
+}
+
+.kr .kr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ---------- Step bubbles ---------- */
+.kr .kr-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  border-bottom: 3px dashed rgba(7, 50, 71, 0.25);
+}
+
+.kr .kr-step {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  color: var(--kp-navy);
+  font: inherit;
+}
+
+.kr .kr-step:disabled {
+  cursor: default;
+}
+
+.kr .kr-step-num {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--kp-navy);
+  border-radius: 50%;
+  background: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 3px 4px 0 var(--kp-shadow-soft);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.kr .kr-step.is-active .kr-step-num {
+  background: var(--kp-blue);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 4px 6px 0 var(--kp-shadow);
+}
+
+.kr .kr-step.is-done .kr-step-num {
+  background: #18a874;
+  color: #ffffff;
+}
+
+.kr .kr-step:not(:disabled):hover .kr-step-num {
+  transform: translateY(-2px);
+}
+
+.kr .kr-step:focus-visible {
+  outline: none;
+}
+
+.kr .kr-step:focus-visible .kr-step-num {
+  outline: 3px solid var(--kp-navy);
+  outline-offset: 3px;
+}
+
+.kr .kr-step-label {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(7, 50, 71, 0.6);
+}
+
+.kr .kr-step.is-active .kr-step-label {
+  color: var(--kp-navy);
+}
+
+/* ---------- Notices ---------- */
+.kr .kr-notice-info {
+  background: #e3f6fd;
+}
+
+.kr .kr-login-hint {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kr .kr-login-hint a,
+.kr .kr-help a,
+.kr .kr-consent a {
+  color: var(--kp-blue);
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.kr .kr-intro .kp-text {
+  margin-top: 6px;
+}
+
+/* ---------- Panels: two-column grid that collapses on phones ---------- */
+.kr .kr-panel {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.kr .kr-panel.is-active {
+  display: grid;
+}
+
+.kr .kr-panel > .full {
+  grid-column: 1 / -1;
+}
+
+/* Plain <label>s here (index.css styles them for the dark theme) */
+.kr .field-group > label,
+.kr .kr-label {
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--kp-navy);
+}
+
+.kr .req {
+  margin-left: 2px;
+  color: var(--kp-danger);
+}
+
+.kr .kr-optional {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+  color: rgba(7, 50, 71, 0.6);
+}
+
+.kr .field-error {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--kp-danger);
+}
+
+.kr input.error,
+.kr select.error {
+  border-color: var(--kp-danger);
+  background-color: var(--kp-danger-bg);
+}
+
+/* Password show/hide */
+.kr .kr-password {
+  position: relative;
+}
+
+.kr .kr-password input {
+  padding-right: 84px;
+}
+
+.kr .kr-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  transform: translateY(-50%);
+  min-width: 62px;
+  height: 34px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 999px;
+  background: var(--kp-cream);
+  color: var(--kp-navy);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.kr .kr-password-toggle:hover {
+  background: #ffffff;
+}
+
+.kr .kr-password-toggle:focus-visible {
+  outline: 3px solid var(--kp-blue);
+  outline-offset: 2px;
+}
+
+/* Team name / code box */
+.kr .kr-team-box {
+  padding: 16px;
+  border: 3px dashed var(--kp-navy);
+  border-radius: 20px;
+  background: rgba(174, 230, 250, 0.45);
+}
+
+.kr .kr-code-input {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.15em;
+}
+
+/* Resume picker */
+.kr .kr-file {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border: 3px dashed var(--kp-navy);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.kr .kr-file.error {
+  border-color: var(--kp-danger);
+  background: var(--kp-danger-bg);
+}
+
+.kr .kr-file-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(7, 50, 71, 0.75);
+  overflow-wrap: anywhere;
+}
+
+/* Terms consent */
+.kr .kr-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 18px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--kp-navy);
+  cursor: pointer;
+}
+
+.kr .kr-consent:has(input:checked) {
+  background: #d9f2fc;
+}
+
+.kr .kr-consent.error {
+  border-color: var(--kp-danger);
+  background: var(--kp-danger-bg);
+}
+
+.kr .kr-consent input[type="checkbox"] {
+  margin-top: 2px;
+}
+
+/* ---------- Back / Next ---------- */
+.kr .kr-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 3px dashed rgba(7, 50, 71, 0.25);
+}
+
+.kr .kr-step-hint {
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(7, 50, 71, 0.6);
+}
+
+.kr .kr-nav .hero-btn-primary {
+  min-width: 0;
+}
+
+/* ---------- Loading ---------- */
+.kr .kr-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(24px, 6vh, 48px) 0;
+  text-align: center;
+}
+
+.kr .kr-spinner {
+  width: 48px;
+  height: 48px;
+  border: 5px solid rgba(7, 50, 71, 0.18);
+  border-top-color: var(--kp-blue);
+  border-radius: 50%;
+  animation: kr-spin 0.8s linear infinite;
+}
+
+@keyframes kr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.kr .kr-help {
+  margin: -4px 0 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--kp-navy);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .kr .kr-panel,
+  .kr .dietary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .kr .kr-step-num {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .kr .kr-step-label {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Next/Submit on top, Back below, both full width */
+  .kr .kr-nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kr .kr-nav > .hero-btn-primary {
+    order: -1;
+  }
+
+  .kr .kr-step-hint {
+    order: 3;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kr .kr-spinner {
+    animation-duration: 2.4s;
+  }
+
+  .kr .kr-step-num {
+    transition: none;
+  }
+}

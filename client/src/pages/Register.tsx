@@ -14,6 +14,8 @@ type TeamResult =
   | { outcome: 'error' };
 
 import { BACKEND_URL } from "../config";
+import './LightPages.css';
+import './Register.css';
 
 const DIETARY_LABELS: Record<string, string> = {
   none: "None / No restrictions",
@@ -112,9 +114,8 @@ export default function Register() {
   useEffect(() => {
     // Page load animation
     if (!window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.fromTo(".reg-hero-inner", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", delay: 0.1 });
-      gsap.fromTo(".reg-form-card", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.25 });
-      gsap.fromTo(".reg-sidebar", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.4 });
+      gsap.fromTo(".kr-hero", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", delay: 0.05 });
+      gsap.fromTo(".kr-card", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", delay: 0.2 });
     }
 
     const handleClickOutside = (e: MouseEvent) => {
@@ -441,536 +442,467 @@ export default function Register() {
     setSuccess(true);
     
     setTimeout(() => {
+      window.scrollTo(0, 0);
       gsap.fromTo("#submit-success", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" });
     }, 50);
   };
 
-  return (
-    <div className="page-wrap">
-      <nav className="site-nav-reg" id="site-nav">
-        <Link to="/" className="nav-logo">
-          <img src="/uploads/hackathon_logo2026.png" alt="KeanUHackThis logo" />
-          <span className="nav-logo-text">KeanUHackThis</span>
-        </Link>
-        <Link to="/" className="nav-back">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          Back to site
-        </Link>
-      </nav>
+  if (success) {
+    return (
+      <div className="kp-page">
+        <header className="kp-topbar">
+          <Link to="/" className="kp-logo">
+            <img src="/uploads/hackathon_logo2026.png" alt="" />
+            <span>KeanUHackThis</span>
+          </Link>
+        </header>
 
-      <section className="reg-hero">
-        <div className="reg-hero-bg"></div>
-        <div className="reg-hero-bg-grid"></div>
-        <div className="reg-hero-inner">
-          <p className="reg-eyebrow">Spring 2027 Application</p>
-          <h1 className="reg-title">Secure<br/>your spot.</h1>
-          <p className="reg-sub">
-            Join 400+ builders for 48 hours of uninterrupted shipping at Kean University.
-            Spots are limited. No application fee. No prior experience required.
-          </p>
-          <div className="reg-badges">
-            <span className="reg-badge">Registration Open</span>
-            <span className="reg-badge">Closes in 14 days</span>
+        <main className="kp-main kp-main-center">
+          <div className="kp-card kp-confirm" id="submit-success">
+            <div className="kp-confirm-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+
+            <p className="kp-kicker">Thank you for registering</p>
+            <h1 className="kp-title kp-confirm-title">
+              <span>Welcome to</span> <strong>KeanUHackThis!</strong>
+            </h1>
+
+            {teamResult?.outcome === 'created' && (
+              <div className="kp-box">
+                <span className="kp-label">Your team</span>
+                <div className="kp-confirm-team">{teamResult.teamName}</div>
+                <span className="kp-label" style={{ marginTop: '14px' }}>Team code</span>
+                <div className="kp-code-row">
+                  <span className="kp-code">{teamResult.teamCode}</span>
+                  <button
+                    type="button"
+                    className="hero-btn hero-btn-tertiary kp-btn-sm"
+                    onClick={() => copyTeamCode(teamResult.teamCode)}
+                  >
+                    {codeCopied ? 'Copied!' : 'Copy code'}
+                  </button>
+                </div>
+                <p className="kp-text kp-muted" style={{ marginTop: '10px', fontSize: '13px' }}>
+                  Share this code with up to 3 teammates. Codes are case-sensitive.
+                </p>
+              </div>
+            )}
+
+            {teamResult?.outcome === 'joined' && (
+              <div className="kp-box">
+                <div className="kp-confirm-team">You've joined {teamResult.teamName}</div>
+              </div>
+            )}
+
+            {teamResult?.outcome === 'invalid' && (
+              <div className="kp-notice">
+                Team doesn't exist or code is invalid, registration is done and you are default back to solo as a team status
+              </div>
+            )}
+
+            {teamResult?.outcome === 'full' && (
+              <div className="kp-notice">
+                {teamResult.teamName || 'That team'} is already full (4/4), registration is done and you are default back to solo as a team status
+              </div>
+            )}
+
+            {teamResult?.outcome === 'error' && (
+              <div className="kp-notice">
+                Registration is done, but your team couldn't be set up, so you are solo for now. You can create or join a team from your dashboard.
+              </div>
+            )}
+
+            {resumeUploadFailed && (
+              <div className="kp-notice">
+                Your resume couldn't be uploaded. You can add it from your dashboard.
+              </div>
+            )}
+
+            <div className="kp-actions kp-confirm-actions">
+              <Link to="/dashboard" className="hero-btn hero-btn-primary" id="go-dashboard-btn">
+                Go to Dashboard <span aria-hidden="true">&rarr;</span>
+              </Link>
+              <a className="hero-btn hero-btn-secondary" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+                Join our Discord
+              </a>
+              <Link to="/" className="hero-btn hero-btn-tertiary">
+                Back to Home
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </main>
+      </div>
+    );
+  }
 
-      <div className="reg-body">
-        <div className="reg-layout">
-          <div className="reg-main-col">
-            <div className="reg-form-card">
-              {!success && !loading && (
-                <div className="reg-steps">
-                  {[1, 2, 3, 4].map(s => (
-                    <div key={s} className={`reg-step ${step === s ? 'active' : ''} ${step > s ? 'done' : ''}`} onClick={() => {
-                      if (s < firstStep) return;
-                      if (s < step || (s === step + 1 && validateStep(step))) setStep(s);
-                    }} style={{ cursor: s >= firstStep && (s <= step || s === step + 1) ? 'pointer' : 'default' }}>
-                      <div className="reg-step-num">{step > s ? '✓' : s}</div>
-                      <span className="reg-step-label">
-                        {s === 1 && 'Account'}
-                        {s === 2 && 'Profile'}
-                        {s === 3 && 'Team'}
-                        {s === 4 && 'Details'}
-                      </span>
-                    </div>
-                  ))}
+  const STEP_LABELS = ['Account', 'Profile', 'Team', 'Details'];
+  const STEP_INTROS: Record<number, { title: string; text: string }> = {
+    1: { title: 'Create your account', text: "You'll use this to log in to your dashboard. Use an email you check often." },
+    2: { title: 'About you', text: 'A few basics so we can plan workshops and mentorship.' },
+    3: { title: 'Team & track', text: 'Teams have up to 4 people. Go solo, bring friends, or find a team at the event.' },
+    4: { title: 'Final details', text: 'Almost done. Just a few last things.' },
+  };
+
+  return (
+    <div className="kp-page kr">
+      <header className="kp-topbar">
+        <Link to="/" className="kp-logo">
+          <img src="/uploads/hackathon_logo2026.png" alt="" />
+          <span>KeanUHackThis</span>
+        </Link>
+        <Link to="/" className="hero-btn hero-btn-secondary kp-btn-sm">
+          <span aria-hidden="true">&larr;</span> Back to site
+        </Link>
+      </header>
+
+      <main className="kp-main kr-main">
+        <section className="kr-hero">
+          <p className="kp-kicker">KeanUHackThis 2027 · Registration</p>
+          <h1 className="kp-title">
+            <span>Secure</span> <strong>your spot!</strong>
+          </h1>
+          <p className="kp-text kr-hero-sub">Free to attend · No experience needed · Kean University</p>
+        </section>
+
+        <div className="kp-card kr-card">
+          {loading ? (
+            <div className="kr-loading" role="status">
+              <div className="kr-spinner" aria-hidden="true"></div>
+              <h2 className="kp-card-title">Securing your spot...</h2>
+              <p className="kp-text kp-muted">Creating your registration. This only takes a moment.</p>
+              {slowServer && (
+                <div className="kp-notice">
+                  Still working. The server may be waking up, which can take up to a minute. Please don't refresh.
                 </div>
               )}
+            </div>
+          ) : (
+            <>
+              <ol className="kr-steps" aria-label="Registration steps">
+                {[1, 2, 3, 4].map(s => {
+                  const reachable = s >= firstStep && (s <= step || s === step + 1);
+                  return (
+                    <li key={s}>
+                      <button
+                        type="button"
+                        className={`kr-step ${step === s ? 'is-active' : ''} ${step > s ? 'is-done' : ''}`}
+                        aria-current={step === s ? 'step' : undefined}
+                        disabled={!reachable}
+                        onClick={() => {
+                          if (s < firstStep) return;
+                          if (s < step || (s === step + 1 && validateStep(step))) setStep(s);
+                        }}
+                      >
+                        <span className="kr-step-num">{step > s ? '✓' : s}</span>
+                        <span className="kr-step-label">{STEP_LABELS[s - 1]}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
 
-              {!success && !loading && existingAccount && (
-                <div style={{ marginBottom: '24px', padding: '12px 16px', background: 'rgba(48, 96, 200, 0.1)', border: '1px solid rgba(92, 141, 232, 0.35)', borderRadius: '8px', fontSize: '13px', color: 'var(--badge-lt)' }}>
+              {existingAccount ? (
+                <div className="kp-notice kr-notice-info">
                   Registering as <strong>{existingAccount.email}</strong>. Your account is already set up, so just fill in the rest.
                 </div>
-              )}
-
-              {!success && !loading && !existingAccount && (
-                <div style={{ marginBottom: '24px', padding: '12px 16px', background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-                  <div style={{ fontSize: '13px', color: 'var(--warn)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    <span>Already have an account?</span>
-                  </div>
-                  <Link to="/?login=1" style={{ fontSize: '12px', fontWeight: 700, padding: '6px 12px', background: 'var(--warn)', color: '#000', borderRadius: '6px', textDecoration: 'none' }}>Or log in &rarr;</Link>
+              ) : step === 1 && (
+                <div className="kr-login-hint">
+                  Already have an account? <Link to="/?login=1">Log in</Link>
                 </div>
               )}
 
-              {loading && (
-                <div id="submit-loading" style={{ display: 'flex' }}>
-                  <div className="spinner"></div>
-                  <div>
-                    <h3>Securing your spot...</h3>
-                    <p style={{ color: 'var(--dim)', fontSize: '14px', marginTop: '4px' }}>Encrypting credentials &amp; registering</p>
-                    {slowServer && (
-                      <p style={{ color: 'var(--warn)', fontSize: '13px', marginTop: '8px' }}>
-                        Still working. The server may be waking up, which can take up to a minute. Please don't refresh.
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {success && (
-                <div id="submit-success" style={{ display: 'flex' }}>
-                  <div className="success-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                  <p className="thanks-eyebrow">Thank you for registering</p>
-                  <h3 className="success-title">Welcome to KeanUHackThis!</h3>
-
-                  {teamResult?.outcome === 'created' && (
-                    <div className="thanks-team">
-                      <span className="thanks-team-label">Your team</span>
-                      <span className="thanks-team-name">{teamResult.teamName}</span>
-                      <span className="thanks-team-label">Team code</span>
-                      <div className="thanks-code-row">
-                        <span className="thanks-code">{teamResult.teamCode}</span>
-                        <button type="button" className="thanks-copy" onClick={() => copyTeamCode(teamResult.teamCode)}>
-                          {codeCopied ? 'Copied!' : 'Copy'}
-                        </button>
-                      </div>
-                      <span className="thanks-hint">Share this code with up to 3 teammates. Codes are case-sensitive.</span>
-                    </div>
-                  )}
-
-                  {teamResult?.outcome === 'joined' && (
-                    <div className="thanks-team">
-                      <span className="thanks-team-name">You've joined {teamResult.teamName}</span>
-                    </div>
-                  )}
-
-                  {teamResult?.outcome === 'invalid' && (
-                    <div className="thanks-team thanks-warning">
-                      Team doesn't exist or code is invalid, registration is done and you are default back to solo as a team status
-                    </div>
-                  )}
-
-                  {teamResult?.outcome === 'full' && (
-                    <div className="thanks-team thanks-warning">
-                      {teamResult.teamName || 'That team'} is already full (4/4), registration is done and you are default back to solo as a team status
-                    </div>
-                  )}
-
-                  {teamResult?.outcome === 'error' && (
-                    <div className="thanks-team thanks-warning">
-                      Registration is done, but your team couldn't be set up, so you are solo for now. You can create or join a team from your dashboard.
-                    </div>
-                  )}
-
-                  {resumeUploadFailed && (
-                    <p className="thanks-hint" style={{ color: 'var(--warn)' }}>
-                      Your resume couldn't be uploaded. You can add it from your dashboard.
-                    </p>
-                  )}
-
-                  <a className="thanks-discord" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
-                    Join our Discord &rarr;
-                  </a>
-
-                  <div style={{ marginTop: '12px', display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
-                    <Link to="/" className="btn-back">Back to Home</Link>
-                    <Link to="/dashboard" className="btn-submit" id="go-dashboard-btn" style={{ display: 'inline-flex' }}>Go to Dashboard &rarr;</Link>
-                  </div>
-                </div>
-              )}
-
-              {submitError && !loading && !success && (
-                <div id="submit-error" style={{ display: 'block' }}>
+              {submitError && (
+                <div className="kp-notice is-danger" role="alert">
                   <strong>Error saving registration.</strong> {submitErrorMessage || "Please try again or contact support if the issue persists."}
                 </div>
               )}
 
-              {!loading && !success && (
-                <>
-                  <div className={`reg-panel ${step === 1 ? 'active' : ''}`} id="panel-1">
-                    <div>
-                      <div className="panel-section-title">01 &mdash; Account Setup</div>
-                      <p style={{ fontSize: '13px', color: 'var(--dim)', marginTop: '8px' }}>
-                        This will be used to log into the hacker dashboard and claim your prizes. Use an email you check frequently.
-                      </p>
-                    </div>
-                    
-                    <div className="field-group full">
-                      <label htmlFor="email">Email Address <span className="req">*</span></label>
-                      <input type="email" id="email" value={formData.email} onChange={handleChange} className={errors.email ? 'error' : ''} placeholder="you@university.edu" />
-                      {errors.email && <div className="field-error show">{errors.email}</div>}
-                    </div>
-
-                    <div className="field-row">
-                      <div className="field-group">
-                        <label htmlFor="firstName">First Name <span className="req">*</span></label>
-                        <input type="text" id="firstName" value={formData.firstName} onChange={handleChange} className={errors.firstName ? 'error' : ''} placeholder="Grace" />
-                        {errors.firstName && <div className="field-error show">{errors.firstName}</div>}
-                      </div>
-                      <div className="field-group">
-                        <label htmlFor="lastName">Last Name <span className="req">*</span></label>
-                        <input type="text" id="lastName" value={formData.lastName} onChange={handleChange} className={errors.lastName ? 'error' : ''} placeholder="Hopper" />
-                        {errors.lastName && <div className="field-error show">{errors.lastName}</div>}
-                      </div>
-                    </div>
-
-                    <div className="field-row">
-                      <div className="field-group">
-                        <label htmlFor="password">Password <span className="req">*</span></label>
-                        <div className="password-input-wrap">
-                          <input type={showPassword ? "text" : "password"} id="password" value={formData.password} onChange={handleChange} className={errors.password ? 'error' : ''} placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" />
-                          <button type="button" className="password-toggle" onClick={() => setShowPassword(prev => !prev)}>
-                            {showPassword ? "Hide" : "Show"}
-                          </button>
-                        </div>
-                        {errors.password && <div className="field-error show">{errors.password}</div>}
-                      </div>
-                      <div className="field-group">
-                        <label htmlFor="confirmPassword">Confirm Password <span className="req">*</span></label>
-                        <div className="password-input-wrap">
-                          <input type={showConfirmPassword ? "text" : "password"} id="confirmPassword" value={formData.confirmPassword} onChange={handleChange} className={errors.confirmPassword ? 'error' : ''} placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" />
-                          <button type="button" className="password-toggle" onClick={() => setShowConfirmPassword(prev => !prev)}>
-                            {showConfirmPassword ? "Hide" : "Show"}
-                          </button>
-                        </div>
-                        {errors.confirmPassword && <div className="field-error show">{errors.confirmPassword}</div>}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={`reg-panel ${step === 2 ? 'active' : ''}`} id="panel-2">
-                    <div>
-                      <div className="panel-section-title">02 &mdash; Hacker Profile</div>
-                      <p style={{ fontSize: '13px', color: 'var(--dim)', marginTop: '8px' }}>
-                        Tell us a bit about who you are. This helps us tailor the workshops and mentorship.
-                      </p>
-                    </div>
-
-                    <div className="field-row">
-                      <div className="field-group">
-                        <label htmlFor="phone">Phone Number <span className="req">*</span></label>
-                        <input type="tel" id="phone" value={formData.phone} onChange={handleChange} className={errors.phone ? 'error' : ''} placeholder="(555) 123-4567" />
-                        {errors.phone && <div className="field-error show">{errors.phone}</div>}
-                      </div>
-                      <div className="field-group">
-                        <label htmlFor="age">Age <span className="req">*</span></label>
-                        <input type="number" id="age" value={formData.age} onChange={handleChange} className={errors.age ? 'error' : ''} placeholder="18" min="18" max="99" />
-                        {errors.age && <div className="field-error show">{errors.age}</div>}
-                      </div>
-                    </div>
-
-                    <div className="field-row">
-                      <div className="field-group full">
-                        <label htmlFor="gender">Gender</label>
-                        <select id="gender" value={formData.gender} onChange={handleChange}>
-                          <option value="Male">Male</option>
-                          <option value="Female">Female</option>
-                          <option value="Non-binary">Non-binary</option>
-                          <option value="Prefer not to say">Prefer not to say</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="field-row">
-                      <div className="field-group field-autocomplete" ref={schoolWrapRef}>
-                        <label htmlFor="school">University / School <span className="req">*</span></label>
-                        <input type="text" id="school" value={formData.school} onChange={handleSchoolChange} className={errors.school ? 'error' : ''} placeholder="Search university..." autoComplete="off" />
-                        {errors.school && <div className="field-error show">{errors.school}</div>}
-                        <div className={`autocomplete-list ${showSchoolMatches ? 'open' : ''}`}>
-                          {schoolMatches.map((m, idx) => (
-                            <div key={idx} className={`autocomplete-item ${schoolActiveIdx === idx ? 'hi' : ''}`} onClick={() => {
-                              setFormData(prev => ({ ...prev, school: m.n }));
-                              setShowSchoolMatches(false);
-                            }}>
-                              {m.n}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="field-group field-autocomplete" ref={majorWrapRef}>
-                        <label htmlFor="major">Major <span className="req">*</span></label>
-                        <input type="text" id="major" value={formData.major} onChange={handleMajorChange} className={errors.major ? 'error' : ''} placeholder="Search major..." autoComplete="off" />
-                        {errors.major && <div className="field-error show">{errors.major}</div>}
-                        <div className={`autocomplete-list ${showMajorMatches ? 'open' : ''}`}>
-                          {majorMatches.map((m, idx) => (
-                            <div key={idx} className={`autocomplete-item ${majorActiveIdx === idx ? 'hi' : ''}`} onClick={() => {
-                              setFormData(prev => ({ ...prev, major: m.n }));
-                              setShowMajorMatches(false);
-                            }}>
-                              {m.n}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="field-row">
-                      <div className="field-group">
-                        <label htmlFor="year">Year of Study</label>
-                        <select id="year" value={formData.year} onChange={handleChange}>
-                          <option value="Freshman">Freshman</option>
-                          <option value="Sophomore">Sophomore</option>
-                          <option value="Junior">Junior</option>
-                          <option value="Senior">Senior</option>
-                          <option value="Graduate">Graduate</option>
-                        </select>
-                      </div>
-                      <div className="field-group">
-                        <label htmlFor="level">Level of Study</label>
-                        <select id="level" value={formData.level} onChange={handleChange}>
-                          <option value="Undergraduate">Undergraduate</option>
-                          <option value="Graduate">Graduate</option>
-                          <option value="Bootcamp/Other">Bootcamp / Other</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={`reg-panel ${step === 3 ? 'active' : ''}`} id="panel-3">
-                    <div>
-                      <div className="panel-section-title">03 &mdash; Team &amp; Track</div>
-                      <p style={{ fontSize: '13px', color: 'var(--dim)', marginTop: '8px' }}>
-                        Teams can have up to 4 members. You can fly solo, bring friends, or find a team at the event.
-                      </p>
-                    </div>
-
-                    <div className="field-group full">
-                      <label htmlFor="teamStatus">Team Status <span className="req">*</span></label>
-                      <select id="teamStatus" value={formData.teamStatus} onChange={handleChange}>
-                        <option value="Solo">Solo (No team yet)</option>
-                        <option value="Find at event">I want to find a team at the event</option>
-                        <option value="Create a Team">Create a Team</option>
-                        <option value="Join a Team">Join an Existing Team</option>
-                      </select>
-                    </div>
-
-                    {formData.teamStatus === 'Create a Team' && (
-                      <div className="team-fields visible">
-                        <div className="field-group">
-                          <label htmlFor="teamName">Team Name <span className="req">*</span></label>
-                          <input type="text" id="teamName" value={formData.teamName} onChange={handleChange} className={errors.teamName ? 'error' : ''} placeholder="e.g. The Debuggers" maxLength={TEAM_NAME_MAX_LENGTH} />
-                          {errors.teamName && <div className="field-error show">{errors.teamName}</div>}
-                          <div className="field-hint">You'll be member #1. After you submit, you'll get a 6-character team code to share with up to 3 teammates.</div>
-                        </div>
-                      </div>
-                    )}
-
-                    {formData.teamStatus === 'Join a Team' && (
-                      <div className="team-fields visible">
-                        <div className="field-group">
-                          <label htmlFor="teamCode">Team Code <span className="req">*</span></label>
-                          <input
-                            type="text"
-                            id="teamCode"
-                            value={formData.teamCode}
-                            onChange={handleChange}
-                            className={errors.teamCode ? 'error' : ''}
-                            placeholder="e.g. aB3dE9"
-                            maxLength={6}
-                            autoComplete="off"
-                            autoCapitalize="off"
-                            autoCorrect="off"
-                            spellCheck={false}
-                            style={{ fontFamily: '"JetBrains Mono", monospace', letterSpacing: '0.15em' }}
-                          />
-                          {errors.teamCode && <div className="field-error show">{errors.teamCode}</div>}
-                          <div className="field-hint">Ask your team creator for their code. It's case-sensitive.</div>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="field-group full" style={{ marginTop: '16px' }}>
-                      <label htmlFor="track">Intended Track <span className="req">*</span></label>
-                      <select id="track" value={formData.track} onChange={handleChange} className={errors.track ? 'error' : ''}>
-                        <option value="">Select a track...</option>
-                        {TRACK_OPTIONS.map(t => (
-                          <option key={t.value} value={t.value}>{t.label}</option>
-                        ))}
-                      </select>
-                      {errors.track && <div className="field-error show">{errors.track}</div>}
-                    </div>
-                  </div>
-
-                  <div className={`reg-panel ${step === 4 ? 'active' : ''}`} id="panel-4">
-                    <div>
-                      <div className="panel-section-title">04 &mdash; Final Details</div>
-                    </div>
-
-                    <div className="field-group full">
-                      <label htmlFor="tshirt">T-Shirt Size</label>
-                      <select id="tshirt" value={formData.tshirt} onChange={handleChange}>
-                        <option value="S">Small (S)</option>
-                        <option value="M">Medium (M)</option>
-                        <option value="L">Large (L)</option>
-                        <option value="XL">X-Large (XL)</option>
-                        <option value="XXL">XX-Large (XXL)</option>
-                      </select>
-                    </div>
-
-                    <div className="field-group full">
-                      <label>Dietary Restrictions</label>
-                      <div className="dietary-grid">
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.none} onChange={() => handleDietaryChange('none')} />
-                          None
-                        </label>
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.vegetarian} onChange={() => handleDietaryChange('vegetarian')} />
-                          Vegetarian
-                        </label>
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.vegan} onChange={() => handleDietaryChange('vegan')} />
-                          Vegan
-                        </label>
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.halal} onChange={() => handleDietaryChange('halal')} />
-                          Halal
-                        </label>
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.kosher} onChange={() => handleDietaryChange('kosher')} />
-                          Kosher
-                        </label>
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.glutenFree} onChange={() => handleDietaryChange('glutenFree')} />
-                          Gluten-Free
-                        </label>
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.nutAllergy} onChange={() => handleDietaryChange('nutAllergy')} />
-                          Nut Allergy
-                        </label>
-                        <label className="diet-check">
-                          <input type="checkbox" checked={formData.dietary.other} onChange={() => handleDietaryChange('other')} />
-                          Other
-                        </label>
-                      </div>
-                      {formData.dietary.other && (
-                        <div className="dietary-other-wrap visible">
-                          <input type="text" id="dietaryOtherText" value={formData.dietaryOtherText} onChange={handleChange} placeholder="Please specify..." />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="field-group full">
-                      <label htmlFor="hearAbout">How did you hear about us?</label>
-                      <select id="hearAbout" value={formData.hearAbout} onChange={handleChange}>
-                        <option value="">Select one...</option>
-                        <option value="Friend/Teammate">Friend / Teammate</option>
-                        <option value="Professor/Class">Professor / Class</option>
-                        <option value="Social Media">Social Media</option>
-                        <option value="Campus Flyer">Campus Flyer</option>
-                        <option value="Club/Organization">Club / Organization</option>
-                        <option value="Other">Other</option>
-                      </select>
-                    </div>
-
-                    <div className="field-group full">
-                      <label htmlFor="resume">Resume <span style={{ color: 'var(--dim)', fontWeight: 500 }}>(optional)</span></label>
-                      <input
-                        ref={resumeInputRef}
-                        type="file"
-                        id="resume"
-                        accept={RESUME_ACCEPT}
-                        onChange={handleResumeChange}
-                        className={errors.resume ? 'error' : ''}
-                      />
-                      {resumeFile && (
-                        <div className="field-hint" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                          <span>Selected: {resumeFile.name}</span>
-                          <button type="button" className="password-toggle" style={{ position: 'static', transform: 'none' }} onClick={clearResume}>Remove</button>
-                        </div>
-                      )}
-                      {errors.resume && <div className="field-error show">{errors.resume}</div>}
-                      <div className="field-hint">Image of your resume (PNG, JPG, WEBP, HEIC...), max 5 MB.</div>
-                    </div>
-
-                    <div className="field-group full">
-                      <label htmlFor="notes">Anything else we should know?</label>
-                      <textarea id="notes" value={formData.notes} onChange={handleChange} placeholder="Accommodations, special hardware requests, etc."></textarea>
-                    </div>
-
-                    <div className="checkbox-group" style={errors.photoConsent ? { borderColor: 'var(--error)' } : {}} onClick={() => setFormData(prev => ({ ...prev, photoConsent: !prev.photoConsent }))}>
-                      <input type="checkbox" id="photoConsent" checked={formData.photoConsent} readOnly />
-                      <div className="checkbox-label">
-                        I agree to the <a href="#">Terms &amp; Conditions</a> and understand that photos/videos may be taken during the event for promotional purposes. <span className="req">*</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="reg-nav">
-                    {step > firstStep ? (
-                      <button className="btn-back" onClick={prevStep}>&larr; Back</button>
-                    ) : (
-                      <Link to="/" className="btn-back">&larr; Cancel</Link>
-                    )}
-                    
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                      <span className="step-hint">Step {step} of {totalSteps}</span>
-                      {step < totalSteps ? (
-                        <button className="btn-next" onClick={nextStep}>Next &rarr;</button>
-                      ) : (
-                        <button className="btn-submit" onClick={handleSubmit}>Complete Registration</button>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className="reg-sidebar">
-            <div className="sidebar-card">
-              <div className="sidebar-head">Quick Info</div>
-              <div className="sidebar-item">
-                <span className="sidebar-item-icon">&#128197;</span>
-                <div><strong>When is it?</strong><br/>Spring 2027 (Date TBD)<br/>Check-in starts Friday @ 5 PM</div>
+              <div className="kr-intro">
+                <h2 className="kp-card-title">{STEP_INTROS[step].title}</h2>
+                <p className="kp-text kp-muted">{STEP_INTROS[step].text}</p>
               </div>
-              <div className="sidebar-item">
-                <span className="sidebar-item-icon">&#128205;</span>
-                <div><strong>Where is it?</strong><br/>STEM Building<br/>Kean University, NJ</div>
+
+              <div className={`kr-panel ${step === 1 ? 'is-active' : ''}`} id="panel-1">
+                <div className="field-group full">
+                  <label htmlFor="email">Email address <span className="req">*</span></label>
+                  <input type="email" id="email" value={formData.email} onChange={handleChange} className={errors.email ? 'error' : ''} placeholder="you@university.edu" autoComplete="email" />
+                  {errors.email && <div className="field-error">{errors.email}</div>}
+                </div>
+
+                <div className="field-group">
+                  <label htmlFor="firstName">First name <span className="req">*</span></label>
+                  <input type="text" id="firstName" value={formData.firstName} onChange={handleChange} className={errors.firstName ? 'error' : ''} placeholder="Grace" autoComplete="given-name" />
+                  {errors.firstName && <div className="field-error">{errors.firstName}</div>}
+                </div>
+                <div className="field-group">
+                  <label htmlFor="lastName">Last name <span className="req">*</span></label>
+                  <input type="text" id="lastName" value={formData.lastName} onChange={handleChange} className={errors.lastName ? 'error' : ''} placeholder="Hopper" autoComplete="family-name" />
+                  {errors.lastName && <div className="field-error">{errors.lastName}</div>}
+                </div>
+
+                <div className="field-group">
+                  <label htmlFor="password">Password <span className="req">*</span></label>
+                  <div className="kr-password">
+                    <input type={showPassword ? "text" : "password"} id="password" value={formData.password} onChange={handleChange} className={errors.password ? 'error' : ''} placeholder="8+ characters" autoComplete="new-password" />
+                    <button type="button" className="kr-password-toggle" onClick={() => setShowPassword(prev => !prev)}>
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                  {errors.password && <div className="field-error">{errors.password}</div>}
+                </div>
+                <div className="field-group">
+                  <label htmlFor="confirmPassword">Confirm password <span className="req">*</span></label>
+                  <div className="kr-password">
+                    <input type={showConfirmPassword ? "text" : "password"} id="confirmPassword" value={formData.confirmPassword} onChange={handleChange} className={errors.confirmPassword ? 'error' : ''} placeholder="Type it again" autoComplete="new-password" />
+                    <button type="button" className="kr-password-toggle" onClick={() => setShowConfirmPassword(prev => !prev)}>
+                      {showConfirmPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                  {errors.confirmPassword && <div className="field-error">{errors.confirmPassword}</div>}
+                </div>
               </div>
-              <div className="sidebar-item">
-                <span className="sidebar-item-icon">&#128176;</span>
-                <div><strong>Cost?</strong><br/>100% Free.<br/>Food and swag included.</div>
+
+              <div className={`kr-panel ${step === 2 ? 'is-active' : ''}`} id="panel-2">
+                <div className="field-group">
+                  <label htmlFor="phone">Phone number <span className="req">*</span></label>
+                  <input type="tel" id="phone" value={formData.phone} onChange={handleChange} className={errors.phone ? 'error' : ''} placeholder="(555) 123-4567" autoComplete="tel" />
+                  {errors.phone && <div className="field-error">{errors.phone}</div>}
+                </div>
+                <div className="field-group">
+                  <label htmlFor="age">Age <span className="req">*</span></label>
+                  <input type="number" id="age" value={formData.age} onChange={handleChange} className={errors.age ? 'error' : ''} placeholder="18" min="18" max="99" inputMode="numeric" />
+                  {errors.age && <div className="field-error">{errors.age}</div>}
+                </div>
+
+                <div className="field-group field-autocomplete" ref={schoolWrapRef}>
+                  <label htmlFor="school">University / School <span className="req">*</span></label>
+                  <input type="text" id="school" value={formData.school} onChange={handleSchoolChange} className={errors.school ? 'error' : ''} placeholder="Search university..." autoComplete="off" />
+                  {errors.school && <div className="field-error">{errors.school}</div>}
+                  <div className={`autocomplete-list ${showSchoolMatches ? 'open' : ''}`}>
+                    {schoolMatches.map((m, idx) => (
+                      <div key={idx} className={`autocomplete-item ${schoolActiveIdx === idx ? 'hi' : ''}`} onClick={() => {
+                        setFormData(prev => ({ ...prev, school: m.n }));
+                        setShowSchoolMatches(false);
+                      }}>
+                        {m.n}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="field-group field-autocomplete" ref={majorWrapRef}>
+                  <label htmlFor="major">Major <span className="req">*</span></label>
+                  <input type="text" id="major" value={formData.major} onChange={handleMajorChange} className={errors.major ? 'error' : ''} placeholder="Search major..." autoComplete="off" />
+                  {errors.major && <div className="field-error">{errors.major}</div>}
+                  <div className={`autocomplete-list ${showMajorMatches ? 'open' : ''}`}>
+                    {majorMatches.map((m, idx) => (
+                      <div key={idx} className={`autocomplete-item ${majorActiveIdx === idx ? 'hi' : ''}`} onClick={() => {
+                        setFormData(prev => ({ ...prev, major: m.n }));
+                        setShowMajorMatches(false);
+                      }}>
+                        {m.n}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="field-group">
+                  <label htmlFor="year">Year of study</label>
+                  <select id="year" value={formData.year} onChange={handleChange}>
+                    <option value="Freshman">Freshman</option>
+                    <option value="Sophomore">Sophomore</option>
+                    <option value="Junior">Junior</option>
+                    <option value="Senior">Senior</option>
+                    <option value="Graduate">Graduate</option>
+                  </select>
+                </div>
+                <div className="field-group">
+                  <label htmlFor="level">Level of study</label>
+                  <select id="level" value={formData.level} onChange={handleChange}>
+                    <option value="Undergraduate">Undergraduate</option>
+                    <option value="Graduate">Graduate</option>
+                    <option value="Bootcamp/Other">Bootcamp / Other</option>
+                  </select>
+                </div>
+
+                <div className="field-group full">
+                  <label htmlFor="gender">Gender</label>
+                  <select id="gender" value={formData.gender} onChange={handleChange}>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Non-binary">Non-binary</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
               </div>
-            </div>
-            <div className="sidebar-card">
-              <div className="sidebar-head">Need Help?</div>
-              <p style={{ fontSize: '13px', lineHeight: 1.5, color: 'var(--dim)' }}>
-                Having trouble registering or have questions about the event? Shoot us an email and we'll get back to you ASAP.
-              </p>
-              <a href="mailto:acmkeanchapter@kean.edu" style={{ fontSize: '12px', fontWeight: 600, color: 'var(--badge-lt)' }}>acmkeanchapter@kean.edu &rarr;</a>
-            </div>
-          </div>
+
+              <div className={`kr-panel ${step === 3 ? 'is-active' : ''}`} id="panel-3">
+                <div className="field-group full">
+                  <label htmlFor="teamStatus">Team status <span className="req">*</span></label>
+                  <select id="teamStatus" value={formData.teamStatus} onChange={handleChange}>
+                    <option value="Solo">Solo (No team yet)</option>
+                    <option value="Find at event">I want to find a team at the event</option>
+                    <option value="Create a Team">Create a Team</option>
+                    <option value="Join a Team">Join an Existing Team</option>
+                  </select>
+                </div>
+
+                {formData.teamStatus === 'Create a Team' && (
+                  <div className="field-group full kr-team-box">
+                    <label htmlFor="teamName">Team name <span className="req">*</span></label>
+                    <input type="text" id="teamName" value={formData.teamName} onChange={handleChange} className={errors.teamName ? 'error' : ''} placeholder="e.g. The Debuggers" maxLength={TEAM_NAME_MAX_LENGTH} />
+                    {errors.teamName && <div className="field-error">{errors.teamName}</div>}
+                    <div className="field-hint">You'll be member #1. After you submit, you'll get a 6-character team code to share with up to 3 teammates.</div>
+                  </div>
+                )}
+
+                {formData.teamStatus === 'Join a Team' && (
+                  <div className="field-group full kr-team-box">
+                    <label htmlFor="teamCode">Team code <span className="req">*</span></label>
+                    <input
+                      type="text"
+                      id="teamCode"
+                      value={formData.teamCode}
+                      onChange={handleChange}
+                      className={`kr-code-input ${errors.teamCode ? 'error' : ''}`}
+                      placeholder="e.g. aB3dE9"
+                      maxLength={6}
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
+                    />
+                    {errors.teamCode && <div className="field-error">{errors.teamCode}</div>}
+                    <div className="field-hint">Ask your team creator for their code. It's case-sensitive.</div>
+                  </div>
+                )}
+
+                <div className="field-group full">
+                  <label htmlFor="track">Intended track <span className="req">*</span></label>
+                  <select id="track" value={formData.track} onChange={handleChange} className={errors.track ? 'error' : ''}>
+                    <option value="">Select a track...</option>
+                    {TRACK_OPTIONS.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                  {errors.track && <div className="field-error">{errors.track}</div>}
+                </div>
+              </div>
+
+              <div className={`kr-panel ${step === 4 ? 'is-active' : ''}`} id="panel-4">
+                <div className="field-group">
+                  <label htmlFor="tshirt">T-shirt size</label>
+                  <select id="tshirt" value={formData.tshirt} onChange={handleChange}>
+                    <option value="S">Small (S)</option>
+                    <option value="M">Medium (M)</option>
+                    <option value="L">Large (L)</option>
+                    <option value="XL">X-Large (XL)</option>
+                    <option value="XXL">XX-Large (XXL)</option>
+                  </select>
+                </div>
+                <div className="field-group">
+                  <label htmlFor="hearAbout">How did you hear about us?</label>
+                  <select id="hearAbout" value={formData.hearAbout} onChange={handleChange}>
+                    <option value="">Select one...</option>
+                    <option value="Friend/Teammate">Friend / Teammate</option>
+                    <option value="Professor/Class">Professor / Class</option>
+                    <option value="Social Media">Social Media</option>
+                    <option value="Campus Flyer">Campus Flyer</option>
+                    <option value="Club/Organization">Club / Organization</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div className="field-group full">
+                  <span className="kr-label">Dietary restrictions</span>
+                  <div className="dietary-grid">
+                    {([
+                      ['none', 'None'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan'], ['halal', 'Halal'],
+                      ['kosher', 'Kosher'], ['glutenFree', 'Gluten-Free'], ['nutAllergy', 'Nut Allergy'], ['other', 'Other'],
+                    ] as const).map(([key, text]) => (
+                      <label className="diet-check" key={key}>
+                        <input type="checkbox" checked={formData.dietary[key]} onChange={() => handleDietaryChange(key)} />
+                        {text}
+                      </label>
+                    ))}
+                  </div>
+                  {formData.dietary.other && (
+                    <input type="text" id="dietaryOtherText" aria-label="Other dietary restriction" value={formData.dietaryOtherText} onChange={handleChange} placeholder="Please specify..." />
+                  )}
+                </div>
+
+                <div className="field-group full">
+                  <span className="kr-label">Resume <span className="kr-optional">(optional)</span></span>
+                  <input
+                    ref={resumeInputRef}
+                    type="file"
+                    id="resume"
+                    accept={RESUME_ACCEPT}
+                    onChange={handleResumeChange}
+                    hidden
+                  />
+                  <div className={`kr-file ${errors.resume ? 'error' : ''}`}>
+                    <button type="button" className="hero-btn hero-btn-tertiary kp-btn-sm" onClick={() => resumeInputRef.current?.click()}>
+                      {resumeFile ? 'Change file' : 'Choose file'}
+                    </button>
+                    <span className="kr-file-name">{resumeFile ? resumeFile.name : 'No file chosen'}</span>
+                    {resumeFile && (
+                      <button type="button" className="kp-link-btn" onClick={clearResume}>Remove</button>
+                    )}
+                  </div>
+                  {errors.resume && <div className="field-error">{errors.resume}</div>}
+                  <div className="field-hint">PDF or image (PNG, JPG, WEBP, HEIC...), max 5 MB.</div>
+                </div>
+
+                <div className="field-group full">
+                  <label htmlFor="notes">Anything else we should know?</label>
+                  <textarea id="notes" value={formData.notes} onChange={handleChange} placeholder="Accommodations, special hardware requests, etc."></textarea>
+                </div>
+
+                <label className={`kr-consent full ${errors.photoConsent ? 'error' : ''}`}>
+                  <input
+                    type="checkbox"
+                    id="photoConsent"
+                    checked={formData.photoConsent}
+                    onChange={e => setFormData(prev => ({ ...prev, photoConsent: e.target.checked }))}
+                  />
+                  <span>
+                    I agree to the <a href="#">Terms &amp; Conditions</a> and understand that photos/videos may be taken during the event for promotional purposes. <span className="req">*</span>
+                  </span>
+                </label>
+                {errors.photoConsent && <div className="field-error full">Please accept to continue.</div>}
+              </div>
+
+              <div className="kr-nav">
+                {step > firstStep ? (
+                  <button type="button" className="hero-btn hero-btn-tertiary" onClick={prevStep}>
+                    <span aria-hidden="true">&larr;</span> Back
+                  </button>
+                ) : (
+                  <Link to="/" className="hero-btn hero-btn-tertiary">Cancel</Link>
+                )}
+                <span className="kr-step-hint">Step {step} of {totalSteps}</span>
+                {step < totalSteps ? (
+                  <button type="button" className="hero-btn hero-btn-primary" id="reg-next" onClick={nextStep}>
+                    Next <span aria-hidden="true">&rarr;</span>
+                  </button>
+                ) : (
+                  <button type="button" className="hero-btn hero-btn-primary" id="reg-submit" onClick={handleSubmit}>
+                    Complete registration
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
-      </div>
 
-      <footer className="reg-footer">
-        <span className="reg-footer-copy">&copy; 2027 KeanUHackThis</span>
-        <div style={{ display: 'flex', gap: '24px' }}>
-          <a href="#">Privacy Policy</a>
-          <a href="#">Code of Conduct</a>
-        </div>
-      </footer>
+        <p className="kr-help">
+          Questions or trouble registering? Email <a href="mailto:acmkeanchapter@kean.edu">acmkeanchapter@kean.edu</a>
+        </p>
+      </main>
     </div>
   );
 }

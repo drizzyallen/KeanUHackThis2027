@@ -1,0 +1,675 @@
+/* =====================================================================
+   Light "homepage style" pages: registration confirmation + dashboard.
+   Same look as the homepage hero: chunky navy outlines, offset shadows,
+   cream cards, Lilita One titles, and the .hero-btn buttons from
+   index.css. Everything is scoped under .kp-page so it can't leak into
+   the dark registration form.
+   ===================================================================== */
+
+.kp-page {
+  --kp-navy: #073247;
+  --kp-blue: #005eb8;
+  --kp-blue-2: #0067c8;
+  --kp-cream: #fff8ea;
+  --kp-shadow: rgba(0, 74, 88, 0.72);
+  --kp-shadow-soft: rgba(0, 74, 88, 0.55);
+  --kp-danger: #9e2434;
+  --kp-danger-bg: #ffe3e8;
+  --kp-gutter: clamp(16px, 5vw, 48px);
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: var(--kp-navy);
+  background: #aee6fa;
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Fixed background layer: stays put while content scrolls. A pseudo-element
+   is used instead of background-attachment: fixed, which iOS ignores. */
+.kp-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #aee6fa url("../../uploads/confirmAndDashboard.webp") center / cover no-repeat;
+  pointer-events: none;
+}
+
+.kp-page ::selection {
+  background: var(--kp-blue);
+  color: #fff;
+}
+
+/* ---------- Top bar ---------- */
+.kp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px var(--kp-gutter) 0;
+}
+
+.kp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 16px 6px 6px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 999px;
+  background: var(--kp-cream);
+  box-shadow: 4px 5px 0 var(--kp-shadow);
+  color: var(--kp-navy);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kp-logo:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 7px 0 var(--kp-shadow);
+}
+
+.kp-logo img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  clip-path: circle(47% at 50% 50%);
+}
+
+.kp-logo span {
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* ---------- Main column ---------- */
+.kp-main {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 56px) var(--kp-gutter) clamp(48px, 8vh, 80px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3.5vh, 30px);
+}
+
+.kp-main-center {
+  max-width: 640px;
+  justify-content: center;
+}
+
+/* ---------- Type ---------- */
+.kp-kicker {
+  margin: 0 0 10px;
+  color: var(--kp-navy);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: clamp(11px, 1.2vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.kp-title {
+  margin: 0;
+  font-family: "Lilita One", "Baloo 2", "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(34px, 7vw, 64px);
+  font-weight: 400;
+  line-height: 1.02;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  transform: rotate(-1.2deg);
+  transform-origin: 0 50%;
+  padding-bottom: 0.14em;
+}
+
+.kp-title span,
+.kp-title strong {
+  font: inherit;
+  text-shadow:
+    0 0.1em 0 rgba(5, 52, 72, 0.92),
+    0 0.2em 0.31em rgba(0, 47, 78, 0.26);
+}
+
+.kp-title span {
+  color: #ffffff;
+}
+
+.kp-title strong {
+  color: var(--kp-blue-2);
+}
+
+.kp-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--kp-navy);
+}
+
+.kp-muted {
+  color: rgba(7, 50, 71, 0.72);
+}
+
+/* ---------- Cards ---------- */
+.kp-card {
+  position: relative;
+  padding: clamp(20px, 4vw, 32px);
+  border: 4px solid var(--kp-navy);
+  border-radius: 28px;
+  background: var(--kp-cream);
+  box-shadow: 10px 12px 0 var(--kp-shadow);
+  color: var(--kp-navy);
+}
+
+.kp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.kp-card-title {
+  margin: 0;
+  font-family: "Lilita One", "Baloo 2", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--kp-navy);
+}
+
+/* Small pill: counts, "Optional", status */
+.kp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--kp-navy);
+}
+
+.kp-pill .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #18a874;
+  box-shadow: 0 0 0 2px var(--kp-navy);
+}
+
+.kp-pill.is-bad .dot {
+  background: #e0485c;
+}
+
+/* Highlighted inner box (team code, joined team) */
+.kp-box {
+  padding: 16px 18px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 5px 6px 0 var(--kp-shadow-soft);
+}
+
+.kp-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(7, 50, 71, 0.7);
+}
+
+.kp-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.kp-code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: clamp(26px, 6vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--kp-blue);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+/* Notices */
+.kp-notice {
+  padding: 14px 16px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 18px;
+  background: #fff3c4;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--kp-navy);
+}
+
+.kp-notice.is-danger {
+  background: var(--kp-danger-bg);
+  color: var(--kp-danger);
+}
+
+/* ---------- Buttons ----------
+   Base look comes from .hero-btn / .hero-btn-primary / -secondary /
+   -tertiary in index.css (same as the homepage). These only add sizes,
+   a danger colour, and fixes for the light background. */
+.kp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 16px;
+}
+
+.kp-page .hero-btn {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kp-page .hero-btn:focus-visible {
+  outline: 3px solid var(--kp-navy);
+  outline-offset: 4px;
+}
+
+.kp-page .hero-btn.kp-btn-sm {
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 18px;
+  font-size: 13px;
+  border-width: 3px;
+  box-shadow: 4px 5px 0 var(--kp-shadow);
+}
+
+.kp-page .hero-btn.kp-btn-sm:hover {
+  box-shadow: 6px 7px 0 var(--kp-shadow);
+}
+
+.kp-page .hero-btn.kp-btn-sm:active {
+  box-shadow: 2px 3px 0 var(--kp-shadow);
+}
+
+.kp-page .hero-btn.kp-btn-danger {
+  background: var(--kp-danger-bg);
+  color: var(--kp-danger);
+}
+
+.kp-page .hero-btn.kp-btn-danger:hover {
+  background: #ffd3db;
+}
+
+.kp-page .hero-btn:disabled:hover,
+.kp-page .hero-btn:disabled:active {
+  transform: none;
+}
+
+/* Text-style button for low-priority actions (e.g. cancel registration) */
+.kp-link-btn {
+  padding: 0;
+  background: transparent;
+  color: var(--kp-danger);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.kp-link-btn:focus-visible {
+  outline: 3px solid var(--kp-navy);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 560px) {
+  .kp-topbar {
+    padding-top: 14px;
+  }
+
+  .kp-logo span {
+    font-size: 13px;
+  }
+
+  .kp-card {
+    border-radius: 22px;
+    box-shadow: 7px 8px 0 var(--kp-shadow);
+  }
+
+  /* Main actions stack full-width (index.css already sets .hero-btn
+     width: 100% here); small buttons stay compact. */
+  .kp-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kp-page .hero-btn.kp-btn-sm {
+    width: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .kp-logo span {
+    display: none;
+  }
+
+  .kp-logo {
+    padding-right: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-logo,
+  .kp-page .hero-btn {
+    transition: none;
+  }
+}
+
+/* ---------- Registration confirmation ---------- */
+.kp-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+
+.kp-confirm .kp-kicker {
+  margin-bottom: -6px;
+}
+
+.kp-confirm-check {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 4px solid var(--kp-navy);
+  border-radius: 50%;
+  background: #18a874;
+  color: #ffffff;
+  box-shadow: 5px 6px 0 var(--kp-shadow);
+  transform: rotate(-6deg);
+}
+
+.kp-confirm-check svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* Title sits on the cream card, so use navy-outlined text that stays
+   readable on a light surface. */
+.kp-confirm-title {
+  font-size: clamp(30px, 7.4vw, 54px);
+}
+
+.kp-confirm-team {
+  font-size: clamp(19px, 3.6vw, 24px);
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--kp-navy);
+}
+
+.kp-confirm-actions {
+  margin-top: 6px;
+}
+
+/* Room for all three confirmation buttons on one row on desktop */
+.kp-main-center:has(.kp-confirm) {
+  max-width: 720px;
+}
+
+.kp-confirm-actions .hero-btn-primary {
+  min-width: 0;
+}
+
+/* ---------- Forms (shared by dashboard edit + registration) ---------- */
+.kp-page .kd-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kp-page .edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 18px;
+}
+
+.kp-page .field-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.kp-page .field-group.full {
+  grid-column: 1 / -1;
+}
+
+.kp-page .field-label {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--kp-navy);
+}
+
+.kp-page input[type="text"],
+.kp-page input[type="email"],
+.kp-page input[type="tel"],
+.kp-page input[type="number"],
+.kp-page input[type="password"],
+.kp-page select,
+.kp-page textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--kp-navy);
+  font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+  font-size: 16px; /* 16px stops iOS from zooming in on focus */
+  font-weight: 700;
+  box-shadow: 4px 5px 0 var(--kp-shadow-soft);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+
+.kp-page textarea {
+  min-height: 110px;
+  padding: 12px 16px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.kp-page input:focus,
+.kp-page select:focus,
+.kp-page textarea:focus {
+  background: #ffffff;
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 7px 0 var(--kp-shadow);
+}
+
+.kp-page input:focus-visible,
+.kp-page select:focus-visible,
+.kp-page textarea:focus-visible {
+  outline: 3px solid var(--kp-blue);
+  outline-offset: 2px;
+}
+
+.kp-page input:disabled {
+  background: rgba(255, 255, 255, 0.55);
+  color: rgba(7, 50, 71, 0.6);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.kp-page input::placeholder,
+.kp-page textarea::placeholder {
+  color: rgba(7, 50, 71, 0.42);
+}
+
+.kp-page select {
+  padding-right: 44px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' stroke='%23073247' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+
+.kp-page select option {
+  background: #ffffff;
+  color: var(--kp-navy);
+}
+
+.kp-page .kd-code-input {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.15em;
+}
+
+.kp-page .field-hint {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: rgba(7, 50, 71, 0.75);
+}
+
+/* Create / Join extra fields */
+.kp-page .team-extra {
+  display: none;
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 3px dashed var(--kp-navy);
+  border-radius: 20px;
+  background: rgba(174, 230, 250, 0.45);
+}
+
+.kp-page .team-extra.visible {
+  display: block;
+}
+
+/* Autocomplete */
+.kp-page .autocomplete-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 300;
+  display: none;
+  max-height: 216px;
+  overflow-y: auto;
+  border: 3px solid var(--kp-navy);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 6px 7px 0 var(--kp-shadow);
+}
+
+.kp-page .autocomplete-list.open {
+  display: block;
+}
+
+.kp-page .autocomplete-item {
+  padding: 11px 14px;
+  border-bottom: 2px solid rgba(7, 50, 71, 0.12);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--kp-navy);
+  cursor: pointer;
+}
+
+.kp-page .autocomplete-item:last-child {
+  border-bottom: none;
+}
+
+.kp-page .autocomplete-item:hover {
+  background: #e3f6fd;
+}
+
+/* Dietary checkboxes */
+.kp-page .dietary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kp-page .diet-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 14px;
+  background: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--kp-navy);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+
+.kp-page .diet-check:has(input:checked) {
+  background: #d9f2fc;
+}
+
+.kp-page input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--kp-navy);
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.kp-page input[type="checkbox"]:checked {
+  background: var(--kp-blue);
+}
+
+.kp-page input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  width: 6px;
+  height: 11px;
+  border: 3px solid #ffffff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+
+.kp-page .dietary-other-wrap {
+  display: none;
+  margin-top: 8px;
+}
+
+.kp-page .dietary-other-wrap.visible {
+  display: block;
+}
+

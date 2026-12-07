@@ -10,13 +10,16 @@ function resumePath(userId) {
   return `${userId}/resume`;
 }
 
-// Identify the image type from the file's actual bytes instead of trusting
-// the filename or the browser. Anything that isn't a real image is rejected.
+// Identify the file type from the file's actual bytes instead of trusting
+// the filename or the browser. Only PDFs and real images are accepted.
 // SVG is not accepted on purpose (it can contain scripts).
-function detectImageType(buffer) {
+function detectResumeType(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
 
   const ascii = (start, end) => buffer.toString('ascii', start, end);
+
+  // PDF: "%PDF-" header (allowed within the first 1 KB, per the PDF spec)
+  if (buffer.subarray(0, 1024).includes('%PDF-')) return 'application/pdf';
 
   if (buffer[0] === 0x89 && ascii(1, 4) === 'PNG') return 'image/png';
   if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
@@ -48,7 +51,7 @@ async function requireRegistration(userId) {
   return data;
 }
 
-// POST /api/resume — body is the raw image bytes.
+// POST /api/resume — body is the raw file bytes (PDF or image).
 async function uploadResume(req, res) {
   const { user, error: authError } = await getUserFromRequest(req);
   if (authError) return res.status(401).json({ success: false, error: authError });
@@ -61,11 +64,11 @@ async function uploadResume(req, res) {
     return res.status(413).json({ success: false, error: 'File is too large (max 5 MB).' });
   }
 
-  const contentType = detectImageType(buffer);
+  const contentType = detectResumeType(buffer);
   if (!contentType) {
     return res.status(400).json({
       success: false,
-      error: 'Resume must be an image (PNG, JPG, GIF, WEBP, BMP, TIFF, HEIC, or AVIF).',
+      error: 'Resume must be a PDF or an image (PNG, JPG, GIF, WEBP, BMP, TIFF, HEIC, or AVIF).',
     });
   }
 
@@ -153,7 +156,7 @@ async function deleteResume(req, res) {
 module.exports = {
   MAX_BYTES,
   deleteResume,
-  detectImageType,
+  detectResumeType,
   getResumeLink,
   uploadResume,
 };
