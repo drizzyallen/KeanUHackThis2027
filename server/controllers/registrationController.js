@@ -2,6 +2,7 @@ const { supabaseAdmin } = require('../config/supabase');
 const { getUserFromRequest } = require('../utils/auth');
 const { TRACKS, TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH } = require('../config/registrationOptions');
 const { createTeam, getUserTeam, joinTeamByCode, leaveTeam } = require('../services/teamService');
+const { sendRegistrationReceipt } = require('../services/emailService');
 
 function badRequest(res, error) {
   return res.status(400).json({ success: false, error });
@@ -135,12 +136,19 @@ async function createRegistration(req, res) {
     teamResult = { outcome: 'error' };
   }
 
+  let registration = null;
   try {
-    const registration = await loadRegistration(user.id);
-    return res.status(201).json({ success: true, registration, team, teamResult });
-  } catch (error) {
-    return res.status(201).json({ success: true, registration: null, team, teamResult });
+    registration = await loadRegistration(user.id);
+  } catch {
+    registration = null;
   }
+
+  // Welcome / receipt email. Fire-and-forget: never delays or fails the
+  // registration (and does nothing until RESEND_API_KEY + EMAIL_FROM are set).
+  sendRegistrationReceipt({ userId: user.id, email: user.email, registration, teamResult })
+    .catch(error => console.error('[register] receipt email failed:', error.message));
+
+  return res.status(201).json({ success: true, registration, team, teamResult });
 }
 
 // Applies a team status change from the dashboard. Unlike sign-up, a bad

@@ -640,7 +640,7 @@ export default function Home() {
                       />
                       <span>Remember me</span>
                     </label>
-                    <a href="mailto:acmkeanchapter@kean.edu">Forgot password?</a>
+                    <a href="/forgot-password" onClick={(event) => { event.preventDefault(); navigate('/forgot-password'); }}>Forgot password?</a>
                   </div>
 
                   <button type="submit" className="hero-btn hero-btn-primary hero-login-submit" disabled={loading}>
