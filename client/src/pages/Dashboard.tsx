@@ -5,7 +5,7 @@ import './LightPages.css';
 import './Dashboard.css';
 import { SCHOOLS, MAJORS } from '../utils/data';
 import {
-  TRACK_OPTIONS, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, resumeFileError,
+  TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, resumeFileError,
 } from '../utils/registrationOptions';
 
 import { BACKEND_URL } from "../config";
@@ -52,7 +52,6 @@ export default function Dashboard() {
   const [teamStatus, setTeamStatus] = useState("Solo");
   const [teamName, setTeamName] = useState("");
   const [teamCode, setTeamCode] = useState("");
-  const [track, setTrack] = useState("");
   const [tshirt, setTshirt] = useState("M");
   const [dietary, setDietary] = useState<string[]>([]);
   const [dietaryOtherText, setDietaryOtherText] = useState("");
@@ -202,7 +201,6 @@ export default function Dashboard() {
     year: reg?.year_of_study || "",
     level: reg?.level_of_study || "",
     teamStatus: reg?.team_status || "",
-    track: reg?.intended_track || "",
     tshirt: reg?.tshirt_size || "M",
     dietary: reg?.dietary_restrictions || "",
     hearAbout: reg?.referral_source || "",
@@ -254,7 +252,6 @@ export default function Dashboard() {
     setTeamStatus(u.teamStatus || "Solo");
     setTeamName(u.team?.isCreator ? u.team.teamName : (u.teamName || ""));
     setTeamCode("");
-    setTrack(u.track || "");
     setTshirt(u.tshirt || "M");
     setGender(u.gender || "");
     setHearAbout(u.hearAbout || "");
@@ -276,7 +273,6 @@ export default function Dashboard() {
       teamStatus: u.teamStatus || "Solo",
       teamName: u.team?.isCreator ? u.team.teamName : (u.teamName || ""),
       teamCode: "",
-      track: u.track || "",
       tshirt: u.tshirt || "M",
       dietary: u.dietary || "None / No restrictions",
       gender: u.gender || "",
@@ -385,7 +381,7 @@ export default function Dashboard() {
       year,
       level,
       teamStatus, teamName: teamStatus === 'Create a Team' ? teamName.trim() : snapshot.teamName,
-      teamCode: trimmedCode, track, tshirt, dietary: nowStr, gender, hearAbout, notes
+      teamCode: trimmedCode, tshirt, dietary: nowStr, gender, hearAbout, notes
     };
 
     const LABELS: Record<string, string> = {
@@ -394,7 +390,7 @@ export default function Dashboard() {
       year: "Year of Study", level: "Level of Study",
       teamStatus: "Team Status", teamName: "Team Name",
       teamCode: "Team Code",
-      track: "Track", tshirt: "T-Shirt", dietary: "Dietary",
+      tshirt: "T-Shirt", dietary: "Dietary",
       gender: "Gender", hearAbout: "Referral Source", notes: "Additional Info",
     };
     
@@ -424,7 +420,6 @@ export default function Dashboard() {
       team_status: teamStatus,
       team_name: teamStatus === 'Create a Team' ? teamName.trim() : undefined,
       team_code: teamStatus === 'Join a Team' && trimmedCode ? trimmedCode : undefined,
-      intended_track: track,
       tshirt_size: tshirt,
       dietary_restrictions: nowStr,
       referral_source: hearAbout,
@@ -477,7 +472,6 @@ export default function Dashboard() {
             teamStatus: refreshedSession.teamStatus || "Solo",
             teamName: refreshedSession.team?.isCreator ? refreshedSession.team.teamName : "",
             teamCode: "",
-            track: refreshedSession.track || "",
             tshirt: refreshedSession.tshirt || "M",
             dietary: refreshedSession.dietary || "None / No restrictions",
             gender: refreshedSession.gender || "",
@@ -510,7 +504,6 @@ export default function Dashboard() {
         teamStatus: data.registration.team_status || "",
         teamName: data.team?.isCreator ? data.team.teamName : "",
         teamCode: "",
-        track: data.registration.intended_track || "",
         tshirt: data.registration.tshirt_size || "M",
         dietary: data.registration.dietary_restrictions || "",
         hearAbout: data.registration.referral_source || "",
@@ -752,7 +745,6 @@ export default function Dashboard() {
     : [];
   const hasResume = Boolean(registration?.resume_path);
 
-  const trackLabel = TRACK_OPTIONS.find(t => t.value === session.track)?.label || session.track || "—";
   const summaryItems: [string, string][] = [
     ["Name", `${session.firstName || ""} ${session.lastName || ""}`.trim() || "—"],
     ["Email", session.email || "—"],
@@ -762,7 +754,6 @@ export default function Dashboard() {
     ["Major", session.major || "—"],
     ["Year", session.year || "—"],
     ["Level", session.level || "—"],
-    ["Track", trackLabel],
     ["T-Shirt", session.tshirt || "—"],
     ["Team Status", session.teamStatus || "—"],
     ["Dietary", session.dietary || "None"],
@@ -983,16 +974,6 @@ export default function Dashboard() {
                           <option value="Find at event">I want to find a team at the event</option>
                           <option value="Create a Team">Create a Team</option>
                           <option value="Join a Team">Join an Existing Team</option>
-                        </select>
-                      </div>
-
-                      <div className="field-group">
-                        <label className="field-label" htmlFor="d-track">Preferred Track</label>
-                        <select id="d-track" value={track} onChange={e => setTrack(e.target.value)}>
-                          {!track && <option value="">Select a track...</option>}
-                          {TRACK_OPTIONS.map(t => (
-                            <option key={t.value} value={t.value}>{t.label}</option>
-                          ))}
                         </select>
                       </div>
 

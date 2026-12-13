@@ -1,6 +1,6 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { getUserFromRequest } = require('../utils/auth');
-const { TRACKS, TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH } = require('../config/registrationOptions');
+const { TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH } = require('../config/registrationOptions');
 const { createTeam, getUserTeam, joinTeamByCode, leaveTeam } = require('../services/teamService');
 const { sendRegistrationReceipt } = require('../services/emailService');
 
@@ -45,7 +45,6 @@ async function createRegistration(req, res) {
     year_of_study,
     level_of_study,
     team_status,
-    intended_track,
     tshirt_size,
     dietary_restrictions,
     referral_source,
@@ -61,12 +60,11 @@ async function createRegistration(req, res) {
     return badRequest(res, 'Phone and valid age are required.');
   }
 
-  if (!college_university || !major || !team_status || !intended_track || !tshirt_size) {
-    return badRequest(res, 'School, major, team status, track, and T-shirt size are required.');
+  if (!college_university || !major || !team_status || !tshirt_size) {
+    return badRequest(res, 'School, major, team status, and T-shirt size are required.');
   }
 
   if (!TEAM_STATUSES.includes(team_status)) return badRequest(res, 'Invalid team status.');
-  if (!TRACKS.includes(intended_track)) return badRequest(res, 'Please choose one of the 5 tracks.');
   if (!TSHIRT_SIZES.includes(tshirt_size)) return badRequest(res, 'Invalid T-shirt size.');
   if (terms_accepted !== true) return badRequest(res, 'Terms must be accepted.');
 
@@ -95,7 +93,6 @@ async function createRegistration(req, res) {
       year_of_study: year_of_study || null,
       level_of_study: level_of_study || null,
       team_status: startingStatus,
-      intended_track,
       tshirt_size,
       dietary_restrictions: dietary_restrictions || null,
       referral_source: referral_source || null,
@@ -211,7 +208,6 @@ async function updateRegistration(req, res) {
     year_of_study,
     level_of_study,
     team_status,
-    intended_track,
     tshirt_size,
     dietary_restrictions,
     referral_source,
@@ -261,10 +257,6 @@ async function updateRegistration(req, res) {
   }
   if (year_of_study !== undefined) updates.year_of_study = year_of_study || null;
   if (level_of_study !== undefined) updates.level_of_study = level_of_study || null;
-  if (intended_track !== undefined) {
-    if (!TRACKS.includes(intended_track)) return badRequest(res, 'Please choose one of the 5 tracks.');
-    updates.intended_track = intended_track;
-  }
   if (tshirt_size !== undefined) {
     if (!TSHIRT_SIZES.includes(tshirt_size)) return badRequest(res, 'Invalid T-shirt size.');
     updates.tshirt_size = tshirt_size;

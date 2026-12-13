@@ -1,13 +1,5 @@
 // Must match server/config/registrationOptions.js and the CHECK constraints
 // in server/supabase/schema.sql. `value` is exactly what the database stores.
-export const TRACK_OPTIONS = [
-  { value: '#1 . Healthcare', label: '1. Healthcare' },
-  { value: '#2 . Finance & Business', label: '2. Finance & Business' },
-  { value: '#3 . AI', label: '3. AI' },
-  { value: '#4 . Cybersecurity', label: '4. Cybersecurity' },
-  { value: '#5 . Education', label: '5. Education' },
-];
-
 export const TEAM_NAME_MAX_LENGTH = 50;
 
 // 6 letters/numbers, case-sensitive.

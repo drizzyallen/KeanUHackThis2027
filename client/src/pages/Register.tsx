@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { SCHOOLS, MAJORS } from '../utils/data';
 import {
-  TRACK_OPTIONS, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, DISCORD_URL, resumeFileError,
+  TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, DISCORD_URL, resumeFileError,
 } from '../utils/registrationOptions';
 
 type TeamResult =
@@ -36,7 +36,7 @@ export default function Register() {
     email: '', firstName: '', lastName: '', password: '', confirmPassword: '',
     phone: '', age: '', gender: 'Male', school: '', major: '', year: 'Freshman', level: 'Undergraduate',
     teamStatus: 'Solo', teamName: '', teamCode: '',
-    track: '', tshirt: 'M',
+    tshirt: 'M',
     dietary: { none: true, vegetarian: false, vegan: false, halal: false, kosher: false, glutenFree: false, nutAllergy: false, other: false },
     dietaryOtherText: '',
     hearAbout: '', notes: '', photoConsent: false
@@ -246,7 +246,6 @@ export default function Register() {
         if (!code) errs.teamCode = "Required";
         else if (!TEAM_CODE_PATTERN.test(code)) errs.teamCode = "Codes are exactly 6 letters/numbers";
       }
-      if (!formData.track) errs.track = "Pick a track";
     } else if (s === 4) {
       if (!formData.photoConsent) errs.photoConsent = "Required";
     }
@@ -352,7 +351,6 @@ export default function Register() {
         team_status: formData.teamStatus,
         team_name: formData.teamStatus === 'Create a Team' ? formData.teamName.trim() : undefined,
         team_code: formData.teamStatus === 'Join a Team' ? formData.teamCode.trim() : undefined,
-        intended_track: formData.track,
         tshirt_size: formData.tshirt,
         dietary_restrictions: dietaryStr,
         referral_source: formData.hearAbout,
@@ -542,7 +540,7 @@ export default function Register() {
   const STEP_INTROS: Record<number, { title: string; text: string }> = {
     1: { title: 'Create your account', text: "You'll use this to log in to your dashboard. Use an email you check often." },
     2: { title: 'About you', text: 'A few basics so we can plan workshops and mentorship.' },
-    3: { title: 'Team & track', text: 'Teams have up to 4 people. Go solo, bring friends, or find a team at the event.' },
+    3: { title: 'Your team', text: 'Teams have up to 4 people. Go solo, bring friends, or find a team at the event.' },
     4: { title: 'Final details', text: 'Almost done. Just a few last things.' },
   };
 
@@ -779,17 +777,6 @@ export default function Register() {
                     <div className="field-hint">Ask your team creator for their code. It's case-sensitive.</div>
                   </div>
                 )}
-
-                <div className="field-group full">
-                  <label htmlFor="track">Intended track <span className="req">*</span></label>
-                  <select id="track" value={formData.track} onChange={handleChange} className={errors.track ? 'error' : ''}>
-                    <option value="">Select a track...</option>
-                    {TRACK_OPTIONS.map(t => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
-                    ))}
-                  </select>
-                  {errors.track && <div className="field-error">{errors.track}</div>}
-                </div>
               </div>
 
               <div className={`kr-panel ${step === 4 ? 'is-active' : ''}`} id="panel-4">

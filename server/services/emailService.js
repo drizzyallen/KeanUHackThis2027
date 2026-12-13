@@ -34,11 +34,6 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function trackLabel(track) {
-  // "#3 . AI" -> "3. AI"
-  const match = /^#(\d+) \. (.+)$/.exec(track || '');
-  return match ? `${match[1]}. ${match[2]}` : (track || '');
-}
 
 function teamSection(teamResult) {
   const box = (inner) => `
@@ -77,7 +72,6 @@ function buildReceipt({ firstName, registration, teamResult }) {
   const dashboard = `${siteUrl()}/dashboard`;
   const team = teamSection(teamResult);
   const details = [
-    ['Track', trackLabel(registration?.intended_track)],
     ['School', registration?.college_university],
     ['T-shirt', registration?.tshirt_size],
   ].filter(([, v]) => v);

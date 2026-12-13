@@ -65,14 +65,6 @@ create table if not exists public.registrations (
   team_status text not null default 'Solo'
     check (team_status in ('Solo', 'Find at event', 'Create a Team', 'Join a Team')),
 
-  intended_track text not null check (intended_track in (
-    '#1 . Healthcare',
-    '#2 . Finance & Business',
-    '#3 . AI',
-    '#4 . Cybersecurity',
-    '#5 . Education'
-  )),
-
   tshirt_size text not null check (tshirt_size in ('S', 'M', 'L', 'XL', 'XXL')),
   dietary_restrictions text,
   referral_source text,
@@ -88,6 +80,9 @@ create table if not exists public.registrations (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Tracks were removed from registration. Cleans up databases created before that.
+alter table public.registrations drop column if exists intended_track;
 
 drop trigger if exists set_registrations_updated_at on public.registrations;
 create trigger set_registrations_updated_at
