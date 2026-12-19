@@ -1,7 +1,9 @@
 const { supabaseAuth, supabaseAdmin } = require('../config/supabase');
+const { fieldLimitError } = require('../config/registrationOptions');
+const { verifyTurnstile } = require('../utils/turnstile');
 
 async function signup(req, res) {
-  const { email, password, first_name, last_name } = req.body || {};
+  const { email, password, first_name, last_name, captcha_token } = req.body || {};
   const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
   const firstName = typeof first_name === 'string' ? first_name.trim() : '';
   const lastName = typeof last_name === 'string' ? last_name.trim() : '';
@@ -12,6 +14,20 @@ async function signup(req, res) {
 
   if (typeof password !== 'string' || password.length < 8) {
     return res.status(400).json({ success: false, error: 'Password must be at least 8 characters.' });
+  }
+
+  // Supabase only uses the first 72 bytes of a password.
+  if (Buffer.byteLength(password) > 72) {
+    return res.status(400).json({ success: false, error: 'Password must be 72 characters or fewer.' });
+  }
+
+  const limitError = fieldLimitError({ email: normalizedEmail, first_name: firstName, last_name: lastName });
+  if (limitError) return res.status(400).json({ success: false, error: limitError });
+
+  // "I'm human" check (only when Turnstile is set up).
+  const captcha = await verifyTurnstile(captcha_token, req.ip);
+  if (!captcha.ok) {
+    return res.status(400).json({ success: false, error: 'Please complete the "I\'m human" check and try again.' });
   }
 
   if (!firstName || !lastName) {
@@ -49,11 +65,8 @@ async function signup(req, res) {
   if (profileError) {
     await supabaseAdmin.auth.admin.deleteUser(userId);
 
-    return res.status(500).json({
-      success: false,
-      error: 'User was created, but profile creation failed.',
-      details: profileError.message,
-    });
+    console.error('[signup] profile creation failed:', profileError);
+    return res.status(500).json({ success: false, error: 'Could not create your account. Please try again.' });
   }
 
   return res.status(201).json({
@@ -99,11 +112,8 @@ async function login(req, res) {
     .single();
 
   if (profileError) {
-    return res.status(500).json({
-      success: false,
-      error: 'Login succeeded, but profile could not be loaded.',
-      details: profileError.message,
-    });
+    console.error('[login] profile load failed:', profileError);
+    return res.status(500).json({ success: false, error: 'Could not load your account. Please try again.' });
   }
 
   return res.json({

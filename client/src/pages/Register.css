@@ -370,3 +370,9 @@
     transition: none;
   }
 }
+
+/* Cloudflare Turnstile box: reserve its height so the page does not jump. */
+.kr .kr-captcha {
+  min-height: 65px;
+  max-width: 100%;
+}

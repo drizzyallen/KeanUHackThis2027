@@ -1,4 +1,5 @@
 const { getUserFromRequest } = require('../utils/auth');
+const { sendError } = require('../utils/errors');
 const { deleteCreatedTeam, getUserTeam, leaveTeam, removeTeamMember } = require('../services/teamService');
 
 // There is intentionally no "list all teams" endpoint anymore: teams are
@@ -15,10 +16,7 @@ async function getMyTeam(req, res) {
     const team = await getUserTeam(user.id);
     return res.json({ success: true, team });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message || 'Team could not be loaded.',
-    });
+    return sendError(res, error, 'Team could not be loaded.');
   }
 }
 
@@ -48,10 +46,7 @@ async function leaveMyTeam(req, res) {
     await leaveTeam(user.id, 'Solo');
     return res.json({ success: true, team: null, teamStatus: 'Solo' });
   } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      success: false,
-      error: error.message || 'Could not leave the team.',
-    });
+    return sendError(res, error, 'Could not leave the team.');
   }
 }
 
@@ -70,10 +65,7 @@ async function deleteTeamMember(req, res) {
 
     return res.json({ success: true, team });
   } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      success: false,
-      error: error.message || 'Team member could not be removed.',
-    });
+    return sendError(res, error, 'Team member could not be removed.');
   }
 }
 
@@ -88,10 +80,7 @@ async function deleteMyTeam(req, res) {
     await deleteCreatedTeam(user.id);
     return res.json({ success: true, team: null });
   } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      success: false,
-      error: error.message || 'Team could not be deleted.',
-    });
+    return sendError(res, error, 'Team could not be deleted.');
   }
 }
 

@@ -1,10 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import './LightPages.css';
 import './Register.css';
 
 type Status = 'checking' | 'ready' | 'invalid' | 'saving' | 'done';
+
+// Scanner-proof links (?token_hash=...&type=recovery): opening the page does
+// NOT use up the link. It is only used when the user clicks "Update password",
+// so email security scanners that open every link can't break it.
+function recoveryTokenHash() {
+  const query = new URLSearchParams(window.location.search);
+  return query.get('type') === 'recovery' ? query.get('token_hash') : null;
+}
 
 function linkHasError() {
   const hash = new URLSearchParams(window.location.hash.slice(1));
@@ -17,14 +25,20 @@ function linkHasError() {
 // to choose a new password.
 export default function ResetPassword() {
   // Expired or already-used links come back with an error in the URL.
-  const [status, setStatus] = useState<Status>(() => (linkHasError() ? 'invalid' : 'checking'));
+  const [status, setStatus] = useState<Status>(() => {
+    if (linkHasError()) return 'invalid';
+    return recoveryTokenHash() ? 'ready' : 'checking';
+  });
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  // True once the one-time token is used, so a retry (e.g. password rejected)
+  // doesn't try to use it a second time.
+  const verifiedRef = useRef(false);
 
   useEffect(() => {
-    if (linkHasError()) return;
+    if (linkHasError() || recoveryTokenHash()) return;
 
     let settled = false;
     const markReady = () => { settled = true; setStatus('ready'); };
@@ -62,6 +76,18 @@ export default function ResetPassword() {
 
     setStatus('saving');
     setError('');
+
+    // Scanner-proof link: use the one-time token now, on the user's click.
+    const tokenHash = recoveryTokenHash();
+    if (tokenHash && !verifiedRef.current) {
+      const { error: verifyError } = await supabase.auth.verifyOtp({ type: 'recovery', token_hash: tokenHash });
+      if (verifyError) {
+        setStatus('invalid');
+        return;
+      }
+      verifiedRef.current = true;
+    }
+
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) {
       setStatus('ready');
@@ -74,6 +100,8 @@ export default function ResetPassword() {
     // Done: end the temporary recovery session and clear any old dashboard
     // login, so the user signs in fresh with the new password.
     await supabase.auth.signOut();
+    // Remove the used token from the address bar.
+    window.history.replaceState(null, '', window.location.pathname);
     try { localStorage.removeItem('kuh_session'); } catch { /* ignore */ }
     setStatus('done');
   };
@@ -137,6 +165,7 @@ export default function ResetPassword() {
                   <input
                     type={showPassword ? 'text' : 'password'}
                     id="new-password"
+                    maxLength={72}
                     value={password}
                     onChange={e => { setPassword(e.target.value); setError(''); }}
                     className={error ? 'error' : ''}
@@ -153,6 +182,7 @@ export default function ResetPassword() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   id="confirm-password"
+                  maxLength={72}
                   value={confirm}
                   onChange={e => { setConfirm(e.target.value); setError(''); }}
                   className={error ? 'error' : ''}

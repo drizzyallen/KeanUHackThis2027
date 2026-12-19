@@ -5,7 +5,7 @@ import './LightPages.css';
 import './Dashboard.css';
 import { SCHOOLS, MAJORS } from '../utils/data';
 import {
-  TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, resumeFileError,
+  FIELD_MAX_LENGTH, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, resumeFileError,
 } from '../utils/registrationOptions';
 
 import { BACKEND_URL } from "../config";
@@ -894,12 +894,12 @@ export default function Dashboard() {
                     <div className="edit-grid">
                       <div className="field-group">
                         <label className="field-label" htmlFor="d-firstName">First Name</label>
-                        <input type="text" id="d-firstName" value={firstName} onChange={e => setFirstName(e.target.value)} />
+                        <input type="text" id="d-firstName" maxLength={FIELD_MAX_LENGTH.name} value={firstName} onChange={e => setFirstName(e.target.value)} />
                       </div>
 
                       <div className="field-group">
                         <label className="field-label" htmlFor="d-lastName">Last Name</label>
-                        <input type="text" id="d-lastName" value={lastName} onChange={e => setLastName(e.target.value)} />
+                        <input type="text" id="d-lastName" maxLength={FIELD_MAX_LENGTH.name} value={lastName} onChange={e => setLastName(e.target.value)} />
                       </div>
 
                       <div className="field-group full">
@@ -909,7 +909,7 @@ export default function Dashboard() {
 
                       <div className="field-group">
                         <label className="field-label" htmlFor="d-phone">Phone</label>
-                        <input type="tel" id="d-phone" value={phone} onChange={e => setPhone(e.target.value)} placeholder="(555) 123-4567" />
+                        <input type="tel" id="d-phone" maxLength={FIELD_MAX_LENGTH.phone} value={phone} onChange={e => setPhone(e.target.value)} placeholder="(555) 123-4567" />
                       </div>
 
                       <div className="field-group">
@@ -919,7 +919,7 @@ export default function Dashboard() {
 
                       <div className="field-group field-autocomplete" ref={schoolWrapRef}>
                         <label className="field-label" htmlFor="d-school">University / School</label>
-                        <input type="text" id="d-school" value={school} onChange={e => handleSchoolChange(e.target.value)} placeholder="Search university..." autoComplete="off" />
+                        <input type="text" id="d-school" maxLength={FIELD_MAX_LENGTH.school} value={school} onChange={e => handleSchoolChange(e.target.value)} placeholder="Search university..." autoComplete="off" />
                         <div className={`autocomplete-list ${showSchoolMatches ? 'open' : ''}`}>
                           {schoolMatches.map((m, idx) => (
                             <div key={idx} className="autocomplete-item" onClick={() => {
@@ -934,7 +934,7 @@ export default function Dashboard() {
 
                       <div className="field-group field-autocomplete" ref={majorWrapRef}>
                         <label className="field-label" htmlFor="d-major">Major</label>
-                        <input type="text" id="d-major" value={major} onChange={e => handleMajorChange(e.target.value)} placeholder="Search major..." autoComplete="off" />
+                        <input type="text" id="d-major" maxLength={FIELD_MAX_LENGTH.major} value={major} onChange={e => handleMajorChange(e.target.value)} placeholder="Search major..." autoComplete="off" />
                         <div className={`autocomplete-list ${showMajorMatches ? 'open' : ''}`}>
                           {majorMatches.map((m, idx) => (
                             <div key={idx} className="autocomplete-item" onClick={() => {
@@ -1055,13 +1055,13 @@ export default function Dashboard() {
                           ))}
                         </div>
                         <div className={`dietary-other-wrap ${dietary.includes("Other") ? 'visible' : ''}`}>
-                          <input type="text" aria-label="Other dietary restriction" placeholder="Please specify…" value={dietaryOtherText} onChange={e => setDietaryOtherText(e.target.value)} />
+                          <input type="text" aria-label="Other dietary restriction" maxLength={FIELD_MAX_LENGTH.dietaryOther} placeholder="Please specify…" value={dietaryOtherText} onChange={e => setDietaryOtherText(e.target.value)} />
                         </div>
                       </div>
 
                       <div className="field-group full">
                         <label className="field-label" htmlFor="d-notes">Anything else we should know?</label>
-                        <textarea id="d-notes" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Accommodations, special hardware requests, etc."></textarea>
+                        <textarea id="d-notes" maxLength={FIELD_MAX_LENGTH.notes} value={notes} onChange={e => setNotes(e.target.value)} placeholder="Accommodations, special hardware requests, etc."></textarea>
                       </div>
                     </div>
 

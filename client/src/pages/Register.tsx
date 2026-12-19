@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { SCHOOLS, MAJORS } from '../utils/data';
 import {
-  TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, DISCORD_URL, resumeFileError,
+  FIELD_MAX_LENGTH, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, DISCORD_URL, resumeFileError,
 } from '../utils/registrationOptions';
 
 type TeamResult =
@@ -13,7 +13,8 @@ type TeamResult =
   | { outcome: 'invalid' }
   | { outcome: 'error' };
 
-import { BACKEND_URL } from "../config";
+import { BACKEND_URL, TURNSTILE_SITE_KEY } from "../config";
+import Turnstile from "../components/Turnstile";
 import './LightPages.css';
 import './Register.css';
 
@@ -46,6 +47,8 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [submitError, setSubmitError] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
   const [submitErrorMessage, setSubmitErrorMessage] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -248,6 +251,7 @@ export default function Register() {
       }
     } else if (s === 4) {
       if (!formData.photoConsent) errs.photoConsent = "Required";
+      if (TURNSTILE_SITE_KEY && !existingAccount && !captchaToken) errs.captcha = "Required";
     }
 
     if (Object.keys(errs).length > 0) {
@@ -315,6 +319,7 @@ export default function Register() {
             password: formData.password,
             first_name: formData.firstName,
             last_name: formData.lastName,
+            captcha_token: captchaToken || undefined,
           }),
         });
 
@@ -413,6 +418,8 @@ export default function Register() {
       setLoading(false);
       setSubmitError(true);
       setSubmitErrorMessage(message);
+      // "I'm human" tokens work once: get a fresh one for the retry.
+      if (TURNSTILE_SITE_KEY) setCaptchaReset(n => n + 1);
     } finally {
       clearTimeout(slowTimer);
       setSlowServer(false);
@@ -632,19 +639,19 @@ export default function Register() {
 
                 <div className="field-group">
                   <label htmlFor="firstName">First name <span className="req">*</span></label>
-                  <input type="text" id="firstName" value={formData.firstName} onChange={handleChange} className={errors.firstName ? 'error' : ''} placeholder="Grace" autoComplete="given-name" />
+                  <input type="text" id="firstName" maxLength={FIELD_MAX_LENGTH.name} value={formData.firstName} onChange={handleChange} className={errors.firstName ? 'error' : ''} placeholder="Grace" autoComplete="given-name" />
                   {errors.firstName && <div className="field-error">{errors.firstName}</div>}
                 </div>
                 <div className="field-group">
                   <label htmlFor="lastName">Last name <span className="req">*</span></label>
-                  <input type="text" id="lastName" value={formData.lastName} onChange={handleChange} className={errors.lastName ? 'error' : ''} placeholder="Hopper" autoComplete="family-name" />
+                  <input type="text" id="lastName" maxLength={FIELD_MAX_LENGTH.name} value={formData.lastName} onChange={handleChange} className={errors.lastName ? 'error' : ''} placeholder="Hopper" autoComplete="family-name" />
                   {errors.lastName && <div className="field-error">{errors.lastName}</div>}
                 </div>
 
                 <div className="field-group">
                   <label htmlFor="password">Password <span className="req">*</span></label>
                   <div className="kr-password">
-                    <input type={showPassword ? "text" : "password"} id="password" value={formData.password} onChange={handleChange} className={errors.password ? 'error' : ''} placeholder="8+ characters" autoComplete="new-password" />
+                    <input type={showPassword ? "text" : "password"} id="password" maxLength={FIELD_MAX_LENGTH.password} value={formData.password} onChange={handleChange} className={errors.password ? 'error' : ''} placeholder="8+ characters" autoComplete="new-password" />
                     <button type="button" className="kr-password-toggle" onClick={() => setShowPassword(prev => !prev)}>
                       {showPassword ? "Hide" : "Show"}
                     </button>
@@ -654,7 +661,7 @@ export default function Register() {
                 <div className="field-group">
                   <label htmlFor="confirmPassword">Confirm password <span className="req">*</span></label>
                   <div className="kr-password">
-                    <input type={showConfirmPassword ? "text" : "password"} id="confirmPassword" value={formData.confirmPassword} onChange={handleChange} className={errors.confirmPassword ? 'error' : ''} placeholder="Type it again" autoComplete="new-password" />
+                    <input type={showConfirmPassword ? "text" : "password"} id="confirmPassword" maxLength={FIELD_MAX_LENGTH.password} value={formData.confirmPassword} onChange={handleChange} className={errors.confirmPassword ? 'error' : ''} placeholder="Type it again" autoComplete="new-password" />
                     <button type="button" className="kr-password-toggle" onClick={() => setShowConfirmPassword(prev => !prev)}>
                       {showConfirmPassword ? "Hide" : "Show"}
                     </button>
@@ -666,7 +673,7 @@ export default function Register() {
               <div className={`kr-panel ${step === 2 ? 'is-active' : ''}`} id="panel-2">
                 <div className="field-group">
                   <label htmlFor="phone">Phone number <span className="req">*</span></label>
-                  <input type="tel" id="phone" value={formData.phone} onChange={handleChange} className={errors.phone ? 'error' : ''} placeholder="(555) 123-4567" autoComplete="tel" />
+                  <input type="tel" id="phone" maxLength={FIELD_MAX_LENGTH.phone} value={formData.phone} onChange={handleChange} className={errors.phone ? 'error' : ''} placeholder="(555) 123-4567" autoComplete="tel" />
                   {errors.phone && <div className="field-error">{errors.phone}</div>}
                 </div>
                 <div className="field-group">
@@ -677,7 +684,7 @@ export default function Register() {
 
                 <div className="field-group field-autocomplete" ref={schoolWrapRef}>
                   <label htmlFor="school">University / School <span className="req">*</span></label>
-                  <input type="text" id="school" value={formData.school} onChange={handleSchoolChange} className={errors.school ? 'error' : ''} placeholder="Search university..." autoComplete="off" />
+                  <input type="text" id="school" maxLength={FIELD_MAX_LENGTH.school} value={formData.school} onChange={handleSchoolChange} className={errors.school ? 'error' : ''} placeholder="Search university..." autoComplete="off" />
                   {errors.school && <div className="field-error">{errors.school}</div>}
                   <div className={`autocomplete-list ${showSchoolMatches ? 'open' : ''}`}>
                     {schoolMatches.map((m, idx) => (
@@ -693,7 +700,7 @@ export default function Register() {
 
                 <div className="field-group field-autocomplete" ref={majorWrapRef}>
                   <label htmlFor="major">Major <span className="req">*</span></label>
-                  <input type="text" id="major" value={formData.major} onChange={handleMajorChange} className={errors.major ? 'error' : ''} placeholder="Search major..." autoComplete="off" />
+                  <input type="text" id="major" maxLength={FIELD_MAX_LENGTH.major} value={formData.major} onChange={handleMajorChange} className={errors.major ? 'error' : ''} placeholder="Search major..." autoComplete="off" />
                   {errors.major && <div className="field-error">{errors.major}</div>}
                   <div className={`autocomplete-list ${showMajorMatches ? 'open' : ''}`}>
                     {majorMatches.map((m, idx) => (
@@ -817,7 +824,7 @@ export default function Register() {
                     ))}
                   </div>
                   {formData.dietary.other && (
-                    <input type="text" id="dietaryOtherText" aria-label="Other dietary restriction" value={formData.dietaryOtherText} onChange={handleChange} placeholder="Please specify..." />
+                    <input type="text" id="dietaryOtherText" maxLength={FIELD_MAX_LENGTH.dietaryOther} aria-label="Other dietary restriction" value={formData.dietaryOtherText} onChange={handleChange} placeholder="Please specify..." />
                   )}
                 </div>
 
@@ -846,7 +853,7 @@ export default function Register() {
 
                 <div className="field-group full">
                   <label htmlFor="notes">Anything else we should know?</label>
-                  <textarea id="notes" value={formData.notes} onChange={handleChange} placeholder="Accommodations, special hardware requests, etc."></textarea>
+                  <textarea id="notes" maxLength={FIELD_MAX_LENGTH.notes} value={formData.notes} onChange={handleChange} placeholder="Accommodations, special hardware requests, etc."></textarea>
                 </div>
 
                 <label className={`kr-consent full ${errors.photoConsent ? 'error' : ''}`}>
@@ -861,6 +868,17 @@ export default function Register() {
                   </span>
                 </label>
                 {errors.photoConsent && <div className="field-error full">Please accept to continue.</div>}
+
+                {TURNSTILE_SITE_KEY && !existingAccount && (
+                  <div className="field-group full">
+                    <Turnstile
+                      siteKey={TURNSTILE_SITE_KEY}
+                      resetSignal={captchaReset}
+                      onToken={token => { setCaptchaToken(token); if (token) setErrors(prev => ({ ...prev, captcha: '' })); }}
+                    />
+                    {errors.captcha && <div className="field-error">Please complete the "I'm human" check.</div>}
+                  </div>
+                )}
               </div>
 
               <div className="kr-nav">

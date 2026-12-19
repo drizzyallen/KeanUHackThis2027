@@ -2,10 +2,20 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const apiRoutes = require('./routes/apiRoutes');
 const { supabaseAuth, supabaseAdmin } = require('./config/supabase');
 
 const app = express();
+
+// Render sits in front of this server as one proxy hop. Trusting exactly one
+// hop makes req.ip the real visitor IP (needed for rate limiting) without
+// letting visitors fake it.
+app.set('trust proxy', 1);
+
+// Standard security headers. The API is called from the website's own domain,
+// so allow cross-origin reads (CORS above still decides who may call it).
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 const port = process.env.PORT || 3001;
 
 // Websites allowed to call this API. CLIENT_ORIGIN can hold several,

@@ -1,6 +1,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { getUserFromRequest } = require('../utils/auth');
 const { getUserTeam } = require('../services/teamService');
+const { sendError } = require('../utils/errors');
 
 async function getCurrentUser(req, res) {
   const { user, error: authError } = await getUserFromRequest(req);
@@ -16,11 +17,7 @@ async function getCurrentUser(req, res) {
     .single();
 
   if (profileError) {
-    return res.status(500).json({
-      success: false,
-      error: 'Profile could not be loaded.',
-      details: profileError.message,
-    });
+    return sendError(res, profileError, 'Profile could not be loaded.', 500);
   }
 
   const { data: registration, error: registrationError } = await supabaseAdmin
@@ -30,22 +27,14 @@ async function getCurrentUser(req, res) {
     .maybeSingle();
 
   if (registrationError) {
-    return res.status(500).json({
-      success: false,
-      error: 'Registration could not be loaded.',
-      details: registrationError.message,
-    });
+    return sendError(res, registrationError, 'Registration could not be loaded.', 500);
   }
 
   let team = null;
   try {
     team = await getUserTeam(user.id);
   } catch (teamError) {
-    return res.status(500).json({
-      success: false,
-      error: 'Team could not be loaded.',
-      details: teamError.message,
-    });
+    return sendError(res, teamError, 'Team could not be loaded.', 500);
   }
 
   return res.json({

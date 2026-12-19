@@ -1,8 +1,9 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { getUserFromRequest } = require('../utils/auth');
-const { TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH } = require('../config/registrationOptions');
+const { TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH, fieldLimitError } = require('../config/registrationOptions');
 const { createTeam, getUserTeam, joinTeamByCode, leaveTeam } = require('../services/teamService');
 const { sendRegistrationReceipt } = require('../services/emailService');
+const { sendError } = require('../utils/errors');
 
 function badRequest(res, error) {
   return res.status(400).json({ success: false, error });
@@ -54,11 +55,15 @@ async function createRegistration(req, res) {
     team_code,
   } = req.body || {};
 
+  const limitError = fieldLimitError(req.body);
+  if (limitError) return badRequest(res, limitError);
+
   const parsedAge = Number(age);
 
   if (!phone || !String(phone).trim() || !Number.isInteger(parsedAge)) {
     return badRequest(res, 'Phone and valid age are required.');
   }
+  if (parsedAge < 1 || parsedAge > 120) return badRequest(res, 'Please enter a real age.');
 
   if (!college_university || !major || !team_status || !tshirt_size) {
     return badRequest(res, 'School, major, team status, and T-shirt size are required.');
@@ -104,7 +109,7 @@ async function createRegistration(req, res) {
     if (registrationError.code === '23505') {
       return res.status(409).json({ success: false, error: 'You are already registered. Log in to view your dashboard.' });
     }
-    return badRequest(res, registrationError.message);
+    return sendError(res, registrationError, 'Registration could not be saved. Please check your answers and try again.', 400);
   }
 
   // From here on the registration is saved. Team problems never undo it;
@@ -217,6 +222,9 @@ async function updateRegistration(req, res) {
   } = req.body || {};
 
   // 1) Validate everything before writing anything.
+  const limitError = fieldLimitError(req.body);
+  if (limitError) return badRequest(res, limitError);
+
   const profileUpdates = {};
   const updates = {};
 
@@ -241,6 +249,7 @@ async function updateRegistration(req, res) {
   if (age !== undefined) {
     const parsedAge = Number(age);
     if (!Number.isInteger(parsedAge)) return badRequest(res, 'Valid age is required.');
+    if (parsedAge < 1 || parsedAge > 120) return badRequest(res, 'Please enter a real age.');
     updates.age = parsedAge;
   }
 
@@ -291,10 +300,7 @@ async function updateRegistration(req, res) {
       ? await applyDashboardTeamChange(user.id, team_status, { teamName: cleanTeamName(team_name), teamCode: team_code })
       : await getUserTeam(user.id);
   } catch (error) {
-    return res.status(error.statusCode || 400).json({
-      success: false,
-      error: error.message || 'Team could not be saved.',
-    });
+    return sendError(res, error, 'Team could not be saved.');
   }
 
   // 3) Everything else.
@@ -304,7 +310,7 @@ async function updateRegistration(req, res) {
       .update(profileUpdates)
       .eq('user_id', user.id);
 
-    if (profileError) return badRequest(res, profileError.message);
+    if (profileError) return sendError(res, profileError, 'Your changes could not be saved.');
   }
 
   if (Object.keys(updates).length > 0) {
@@ -313,7 +319,7 @@ async function updateRegistration(req, res) {
       .update(updates)
       .eq('user_id', user.id);
 
-    if (registrationError) return badRequest(res, registrationError.message);
+    if (registrationError) return sendError(res, registrationError, 'Your changes could not be saved.');
   }
 
   const { data: profile, error: savedProfileError } = await supabaseAdmin
@@ -322,13 +328,13 @@ async function updateRegistration(req, res) {
     .eq('user_id', user.id)
     .single();
 
-  if (savedProfileError) return badRequest(res, savedProfileError.message);
+  if (savedProfileError) return sendError(res, savedProfileError, 'Your changes were saved, but could not be reloaded. Refresh the page.');
 
   let registration;
   try {
     registration = await loadRegistration(user.id);
   } catch (error) {
-    return badRequest(res, error.message);
+    return sendError(res, error, 'Your changes were saved, but could not be reloaded. Refresh the page.');
   }
 
   return res.json({

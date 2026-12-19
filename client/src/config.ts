@@ -11,3 +11,8 @@ export const BACKEND_URL = (import.meta.env.VITE_API_URL || 'http://localhost:30
 // Set it in client/.env locally and in Vercel (Preview for the alpha;
 // Production on launch day). Redeploy after changing it.
 export const REGISTRATION_OPEN = import.meta.env.VITE_REGISTRATION_OPEN === 'true';
+
+// Cloudflare Turnstile ("I'm human" check on signup). Public site key, safe to
+// expose. Leave unset to turn the check off; the server's
+// TURNSTILE_SECRET_KEY must be set (or unset) together with it.
+export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '';
