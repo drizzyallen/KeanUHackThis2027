@@ -48,41 +48,9 @@
 .kp-topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   padding: 18px var(--kp-gutter) 0;
-}
-
-.kp-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 6px 16px 6px 6px;
-  border: 3px solid var(--kp-navy);
-  border-radius: 999px;
-  background: var(--kp-cream);
-  box-shadow: 4px 5px 0 var(--kp-shadow);
-  color: var(--kp-navy);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.kp-logo:hover {
-  transform: translate(-1px, -2px);
-  box-shadow: 5px 7px 0 var(--kp-shadow);
-}
-
-.kp-logo img {
-  width: 34px;
-  height: 34px;
-  object-fit: contain;
-  clip-path: circle(47% at 50% 50%);
-}
-
-.kp-logo span {
-  font-size: 14px;
-  font-weight: 900;
-  white-space: nowrap;
 }
 
 /* ---------- Main column ---------- */
@@ -341,10 +309,6 @@
     padding-top: 14px;
   }
 
-  .kp-logo span {
-    font-size: 13px;
-  }
-
   .kp-card {
     border-radius: 22px;
     box-shadow: 7px 8px 0 var(--kp-shadow);
@@ -362,24 +326,27 @@
   }
 }
 
-@media (max-width: 360px) {
-  .kp-logo span {
-    display: none;
-  }
-
-  .kp-logo {
-    padding-right: 6px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .kp-logo,
   .kp-page .hero-btn {
     transition: none;
   }
 }
 
 /* ---------- Registration confirmation ---------- */
+.kp-email-notice {
+  font-weight: 700;
+  text-align: left;
+}
+
+.kp-email-notice strong,
+.kp-email-addr {
+  font-weight: 900;
+}
+
+.kp-email-addr {
+  overflow-wrap: anywhere;
+}
+
 .kp-confirm {
   display: flex;
   flex-direction: column;

@@ -39,10 +39,6 @@ export default function ForgotPassword() {
   return (
     <div className="kp-page kr">
       <header className="kp-topbar">
-        <Link to="/" className="kp-logo">
-          <img src="/uploads/hackathon_logo2026.png" alt="" />
-          <span>KeanUHackThis</span>
-        </Link>
         <Link to="/login" className="hero-btn hero-btn-secondary kp-btn-sm">
           <span aria-hidden="true">&larr;</span> Back to log in
         </Link>

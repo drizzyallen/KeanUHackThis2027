@@ -16,6 +16,7 @@ import { supabase } from '../supabase';
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 import { BACKEND_URL, REGISTRATION_OPEN } from "../config";
+import { CODE_OF_CONDUCT_URL } from "../utils/registrationOptions";
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 const SphereGallery = React.lazy(() => import('../components/SphereGallery'));
 
@@ -487,6 +488,11 @@ export default function Home() {
           <li><a href="#schedule">Schedule</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li>
+            <a href={CODE_OF_CONDUCT_URL} target="_blank" rel="noopener noreferrer">
+              Code of Conduct
+            </a>
+          </li>
+          <li>
             <a href="https://keanuhackthis-ten.vercel.app/" target="_blank" rel="noopener noreferrer">
               KeanUHackThis2026
             </a>
@@ -504,6 +510,14 @@ export default function Home() {
         <a href="#sponsors" onClick={() => mobNavRef.current?.classList.remove("open")}>Sponsors</a>
         <a href="#schedule" onClick={() => mobNavRef.current?.classList.remove("open")}>Schedule</a>
         <a href="#faq" onClick={() => mobNavRef.current?.classList.remove("open")}>FAQ</a>
+        <a
+          href={CODE_OF_CONDUCT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => mobNavRef.current?.classList.remove("open")}
+        >
+          Code of Conduct
+        </a>
         <a
           href="https://keanuhackthis-ten.vercel.app/"
           target="_blank"

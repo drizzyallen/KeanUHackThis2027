@@ -108,12 +108,6 @@ export default function ResetPassword() {
 
   return (
     <div className="kp-page kr">
-      <header className="kp-topbar">
-        <Link to="/" className="kp-logo">
-          <img src="/uploads/hackathon_logo2026.png" alt="" />
-          <span>KeanUHackThis</span>
-        </Link>
-      </header>
 
       <main className="kp-main kp-main-center">
         <section>

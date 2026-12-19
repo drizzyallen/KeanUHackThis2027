@@ -21,6 +21,9 @@ export const RESUME_MAX_BYTES = 5 * 1024 * 1024;
 export const RESUME_ACCEPT = 'application/pdf,.pdf,image/png,image/jpeg,image/gif,image/webp,image/bmp,image/tiff,image/heic,image/heif,image/avif,.heic,.heif';
 
 export const DISCORD_URL = 'https://discord.gg/rJDb3bxbER';
+export const TERMS_URL = 'https://docs.google.com/document/d/1VU949aslzdEBpd73Gqy5HfBTE_EV51LnsHfN6vYJwR0/edit?usp=sharing';
+// Code of Conduct link in the homepage nav (same Google Doc as the terms).
+export const CODE_OF_CONDUCT_URL = TERMS_URL;
 
 // Returns an error message, or '' if the file is OK to upload.
 export function resumeFileError(file: File): string {

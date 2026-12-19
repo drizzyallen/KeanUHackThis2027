@@ -767,10 +767,6 @@ export default function Dashboard() {
   return (
     <div className="kp-page kd">
       <header className="kp-topbar">
-        <Link to="/" className="kp-logo">
-          <img src="/uploads/hackathon_logo2026.png" alt="" />
-          <span>KeanUHackThis</span>
-        </Link>
         <button type="button" className="hero-btn hero-btn-secondary kp-btn-sm" id="logoutBtn" onClick={handleLogout}>
           Log out
         </button>

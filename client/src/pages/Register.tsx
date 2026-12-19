@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { SCHOOLS, MAJORS } from '../utils/data';
 import {
-  FIELD_MAX_LENGTH, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, DISCORD_URL, resumeFileError,
+  FIELD_MAX_LENGTH, TEAM_NAME_MAX_LENGTH, TEAM_CODE_PATTERN, RESUME_ACCEPT, DISCORD_URL, TERMS_URL, resumeFileError,
 } from '../utils/registrationOptions';
 
 type TeamResult =
@@ -54,6 +54,7 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeUploadFailed, setResumeUploadFailed] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState("");
   const [teamResult, setTeamResult] = useState<TeamResult | null>(null);
   const [codeCopied, setCodeCopied] = useState(false);
   const resumeInputRef = useRef<HTMLInputElement>(null);
@@ -443,6 +444,7 @@ export default function Register() {
 
     setTeamResult(payload.teamResult);
     setResumeUploadFailed(Boolean(payload.resumeFailed));
+    setConfirmEmail(payload.email || "");
     setLoading(false);
     setSuccess(true);
     
@@ -455,12 +457,6 @@ export default function Register() {
   if (success) {
     return (
       <div className="kp-page">
-        <header className="kp-topbar">
-          <Link to="/" className="kp-logo">
-            <img src="/uploads/hackathon_logo2026.png" alt="" />
-            <span>KeanUHackThis</span>
-          </Link>
-        </header>
 
         <main className="kp-main kp-main-center">
           <div className="kp-card kp-confirm" id="submit-success">
@@ -474,6 +470,12 @@ export default function Register() {
             <h1 className="kp-title kp-confirm-title">
               <span>Welcome to</span> <strong>KeanUHackThis!</strong>
             </h1>
+
+            <div className="kp-notice kp-email-notice" role="status">
+              <strong>Watch for your confirmation email.</strong>{" "}
+              We sent it to {confirmEmail ? <span className="kp-email-addr">{confirmEmail}</span> : "your email"}. It can take a few minutes to arrive.
+              If you don&apos;t see it, please check your <strong>junk or spam folder</strong>.
+            </div>
 
             {teamResult?.outcome === 'created' && (
               <div className="kp-box">
@@ -554,10 +556,6 @@ export default function Register() {
   return (
     <div className="kp-page kr">
       <header className="kp-topbar">
-        <Link to="/" className="kp-logo">
-          <img src="/uploads/hackathon_logo2026.png" alt="" />
-          <span>KeanUHackThis</span>
-        </Link>
         <Link to="/" className="hero-btn hero-btn-secondary kp-btn-sm">
           <span aria-hidden="true">&larr;</span> Back to site
         </Link>
@@ -864,7 +862,7 @@ export default function Register() {
                     onChange={e => setFormData(prev => ({ ...prev, photoConsent: e.target.checked }))}
                   />
                   <span>
-                    I agree to the <a href="#">Terms &amp; Conditions</a> and understand that photos/videos may be taken during the event for promotional purposes. <span className="req">*</span>
+                    I agree to the <a href={TERMS_URL} target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a> and understand that photos/videos may be taken during the event for promotional purposes. <span className="req">*</span>
                   </span>
                 </label>
                 {errors.photoConsent && <div className="field-error full">Please accept to continue.</div>}
