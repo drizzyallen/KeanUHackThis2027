@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const apiRoutes = require('./routes/apiRoutes');
+const requestLog = require('./middleware/requestLog');
 const { supabaseAuth, supabaseAdmin } = require('./config/supabase');
 
 const app = express();
@@ -33,6 +34,7 @@ app.use(cors({
     return callback(null, false);
   },
 }));
+app.use(requestLog);
 app.use(express.json());
 
 // Render health check. Also handy to wake the server before testing.
