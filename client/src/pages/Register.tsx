@@ -867,7 +867,8 @@ export default function Register() {
                 </label>
                 {errors.photoConsent && <div className="field-error full">Please accept to continue.</div>}
 
-                {TURNSTILE_SITE_KEY && !existingAccount && (
+                {/* Mounted only on step 4 so it can measure its real width. */}
+                {TURNSTILE_SITE_KEY && !existingAccount && step === 4 && (
                   <div className="field-group full">
                     <Turnstile
                       siteKey={TURNSTILE_SITE_KEY}
