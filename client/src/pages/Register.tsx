@@ -568,6 +568,9 @@ export default function Register() {
             <span>Secure</span> <strong>your spot!</strong>
           </h1>
           <p className="kp-text kr-hero-sub">Free to attend · No experience needed · Kean University</p>
+          <p className="kr-shirt-pill">
+            <span aria-hidden="true">👕</span> First 100 sign-ups get a t-shirt · First come, first served
+          </p>
         </section>
 
         <div className="kp-card kr-card">
@@ -785,6 +788,11 @@ export default function Register() {
               </div>
 
               <div className={`kr-panel ${step === 4 ? 'is-active' : ''}`} id="panel-4">
+                <div className="kp-notice kr-shirt-notice">
+                  <strong>Heads up: we only have 100 t-shirts.</strong> They go to the first 100 people who sign up,
+                  first come, first served. Pick your size anyway so we have it if you make the cut.
+                  Your confirmation email lists your size, but that isn&apos;t a guarantee. We&apos;ll tell you in person if you got one.
+                </div>
                 <div className="field-group">
                   <label htmlFor="tshirt">T-shirt size</label>
                   <select id="tshirt" value={formData.tshirt} onChange={handleChange}>
