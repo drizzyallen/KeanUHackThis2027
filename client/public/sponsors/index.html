@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if(location.pathname.endsWith("/sponsors"))history.replaceState(null,"",location.pathname+"/"+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sponsor CougarCTF and KeanUHackThis 2027 | Kean University</title>
+<meta name="description" content="Two free student tech events at Kean University: CougarCTF on March 13 and KeanUHackThis on April 2-3, 2027. See every way to get involved.">
+<link rel="icon" href="assets/paw.svg">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#082b42;background:#fff;line-height:1.6}
+h1,h2,h3,.disp{font-family:'Lilita One',system-ui,sans-serif;font-weight:400;line-height:1.05}
+img{max-width:100%;display:block}
+a{color:inherit}
+a:focus-visible{outline:4px solid #f0a93a;outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+nav{background:#082b42;color:#fff}
+nav .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding-top:12px;padding-bottom:12px}
+nav .brand{display:flex;gap:10px;align-items:center;margin-right:auto;font-family:'Lilita One';font-size:20px}
+nav .brand img{width:32px;background:#fff7e8;border-radius:8px;padding:2px}
+nav a{text-decoration:none;font-weight:700;font-size:14px}
+section{padding:64px 0}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:end;padding-top:44px;padding-bottom:32px}
+.intro h1{font-size:clamp(34px,4.4vw,54px)}
+.intro p{font-size:17px}.intro p a{font-weight:800;text-underline-offset:3px}
+.events{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:4px solid #082b42}
+.event{display:flex;justify-content:flex-end;align-items:flex-end;gap:8px;min-height:340px;text-decoration:none;overflow:hidden;padding:28px 24px 0;position:relative}
+.event+.event{border-left:4px solid #082b42}
+.event .info{flex:1;max-width:290px;align-self:stretch;display:flex;flex-direction:column;padding-bottom:28px}
+.event .when{font-family:'Lilita One';font-size:clamp(34px,4vw,52px);line-height:1;color:#f0a93a}
+.event.ice .when{color:#0b63c9}
+.event h2{font-size:30px;margin:10px 0 6px}
+.event .go{margin-top:auto;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.event:hover .go{text-decoration-thickness:3px}
+.event img{width:auto;height:300px;object-fit:contain}
+.event:focus-visible{outline-offset:-8px}
+.where{background:#082b42;color:#fff;text-align:center;font-weight:700;padding:12px 24px;font-size:15px}
+.ice{background:#bde6fd}.navy{background:#082b42;color:#fff}.royal{background:#1d47e0;color:#fff}.amber{background:#f0a93a}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:center}
+.split>div:first-child{padding-right:16px}
+h1{font-size:clamp(32px,4.5vw,52px)}
+.hero .lead{font-size:17px}
+h2{font-size:clamp(32px,5vw,52px);margin-bottom:16px}
+.lead{font-size:19px;font-weight:700;margin-top:18px}
+.btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
+.btn{display:inline-block;border:3px solid #082b42;border-radius:40px;box-shadow:4px 4px 0 #082b42;background:#fff;color:#082b42;font-family:'Lilita One';font-size:19px;padding:10px 22px;text-decoration:none}
+.btn.amber{background:#f0a93a}
+.hero{padding-bottom:0}.hero .split>div:first-child{padding-bottom:64px}.hero img{align-self:end;justify-self:center;width:100%;max-width:500px}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;margin-top:8px}
+.stats .disp{font-size:clamp(56px,9vw,88px);color:#f0a93a;white-space:nowrap}
+.stats div+div .disp{color:#bde6fd}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:24px}
+.card{background:#fff;color:#082b42;border:3px solid #082b42;border-radius:16px;box-shadow:6px 6px 0 #082b42;overflow:hidden}
+.why{padding:20px 22px;background:#fff7e8}.card.why>h3{background:none;color:#082b42;padding:0;font-size:25px;margin-bottom:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.col{display:flex;flex-direction:column;gap:24px}
+.col .card{display:flex;flex-direction:column}
+.col .card ul{flex:1;display:flex;flex-direction:column}
+.col .card li{flex:1}
+.card>h3{background:#082b42;color:#f0a93a;font-size:23px;padding:10px 18px}
+.card ul{list-style:none}
+.card li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid #dbe4ea}
+.card li:first-child{border-top:0}
+.card li b{display:block}.card li span{display:block;font-size:13.5px;color:#45606f}
+.card li em{font-style:normal;font-family:'Lilita One';font-size:21px;color:#0b63c9;white-space:nowrap}
+.tracks{list-style:none;display:grid;gap:10px;margin-top:20px}
+.tracks li{background:#fff7e8;color:#082b42;border:3px solid #082b42;border-radius:14px;padding:10px 16px}
+.tracks b{font-family:'Lilita One';font-weight:400;font-size:19px;color:#0b63c9;margin-right:6px}
+.stage{align-self:stretch;display:flex;flex-direction:column}
+model-viewer{width:100%;flex:1;min-height:480px;background:transparent;--poster-color:transparent}
+model-viewer>img{width:100%;height:100%;object-fit:contain}
+model-viewer::part(default-progress-bar){display:none}
+.turn{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:8px}
+.turn button{font-family:'Lilita One';font-size:16px;color:#082b42;background:#fff;border:3px solid #082b42;border-radius:40px;box-shadow:3px 3px 0 #082b42;padding:6px 18px;cursor:pointer}
+.turn button:focus-visible{outline:4px solid #f0a93a;outline-offset:3px}
+.turn span{width:100%;text-align:center;font-size:13px}
+.mascot{max-height:440px;margin:0 auto;justify-self:center}
+.royal .cols{margin-top:24px}.royal h2.gap{margin-top:40px}
+.small{font-size:13px;opacity:.85;margin-top:10px}
+footer{background:#082b42;color:#fff;padding:32px 0;font-size:14px}
+h2{margin-bottom:12px}
+.royal .cols,.cols{gap:48px;margin-top:28px}.col{gap:28px}
+.card{background:none;color:inherit;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.card>h3{background:none;color:inherit;font-size:24px;padding:0 0 6px;border-bottom:3px solid currentColor}
+.col .card{flex-grow:0!important}.col .card li,.col .card ul{flex:none}
+.card li{padding:11px 0;border-top:1px solid rgba(8,43,66,.16);align-items:baseline}
+.royal .card li{border-color:rgba(255,255,255,.25)}
+.card li b{font-weight:800;line-height:1.4}
+.card li span{color:#4a6272;line-height:1.45}.royal .card li span{color:#d3dcff}
+.card li em{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:17px;color:#082b42}.royal .card li em{color:#fff}
+.grid{gap:28px 48px;margin-top:20px}
+.why{padding:0;background:none}.card.why>h3{font-size:22px;padding:0;border:0;margin-bottom:4px}
+.tracks{gap:0}
+.tracks li{background:none;border:0;border-radius:0;border-top:1px solid rgba(8,43,66,.2);padding:9px 0}
+.btn,.btn.amber{border:0;border-radius:6px;box-shadow:none;background:#082b42;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px;padding:12px 22px}
+.btn:hover{background:#1d47e0}
+.turn{gap:6px 14px}
+.turn .side{display:inline-flex;width:auto;border:1px solid #082b42;border-radius:6px;overflow:hidden;font-size:14px}
+.turn .side button{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;border:0;border-radius:0;box-shadow:none;background:#fff;padding:6px 16px}
+.turn .side button[aria-pressed=true]{background:#082b42;color:#fff}
+.turn .side button:focus-visible{outline-offset:-3px}
+.card li{display:block;padding:0}
+.card label{display:flex;gap:14px;align-items:flex-start;padding:11px 8px;cursor:pointer}
+.card label>div{flex:1}
+.pick{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#1d47e0;cursor:pointer}
+.royal .pick{accent-color:#f0a93a}
+.card label:has(:checked){background:#e3f4fe}
+.royal .card label:has(:checked){background:#0f2f9e}
+.pick:focus-visible{outline:3px solid #f0a93a;outline-offset:2px}
+.list{background:#fff;border-radius:8px;padding:18px 20px;margin-top:20px}
+.list h3{font-size:19px;margin:10px 0 2px}.list h3:first-child{margin-top:0}
+.list ul{list-style:none}
+.list li{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid #dbe4ea}
+.list li span{flex:1}.list li b{white-space:nowrap}
+.list button{font:700 13px 'Plus Jakarta Sans',sans-serif;background:none;border:0;color:#1d47e0;text-decoration:underline;cursor:pointer}
+.total{font-weight:800;border-top:3px solid #082b42;padding-top:10px;margin-top:6px}
+.copy{font:800 16px 'Plus Jakarta Sans',sans-serif;background:none;border:2px solid #082b42;border-radius:6px;color:#082b42;padding:10px 20px;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#082b42;color:#fff;border-top:4px solid #f0a93a}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px}
+.bar a{background:#f0a93a;color:#082b42;font-weight:800;text-decoration:none;border-radius:6px;padding:9px 18px;white-space:nowrap}
+[hidden]{display:none!important}
+body.picked{padding-bottom:80px}
+.top{background:#fff;color:#082b42}
+.top .intro{padding-top:48px;padding-bottom:32px;align-items:center}
+.top .events{max-width:1100px;margin:0 auto;padding:0 24px 48px;border:0;column-gap:24px}
+.top .event,.top .event+.event{background:#cfeafc;color:#082b42;border:0;border-radius:10px;min-height:300px;padding:28px 20px 0 28px;justify-content:space-between}
+.top .event .when{color:#1d47e0;font-size:clamp(36px,4vw,50px)}
+.top .event h2{font-size:28px}
+.top .event img{height:260px}
+.top+.navy{padding:48px 0}
+.top+.navy h2{font-size:clamp(28px,3.4vw,38px)}
+.top+.navy .stats .disp{color:#f0a93a;font-size:clamp(52px,7vw,76px)}
+@media (max-width:1000px){.events{grid-template-columns:minmax(0,1fr)}.event+.event{border-left:0;border-top:4px solid #082b42}}
+@media (max-width:800px){.intro{grid-template-columns:minmax(0,1fr);row-gap:14px;padding-top:32px}.event{min-height:0;flex-direction:column;align-items:center;padding-top:24px}.event .info{max-width:none;width:100%;padding-bottom:8px;gap:2px}.event .go{margin-top:10px}.event img{height:240px}.split,.grid,.cols{grid-template-columns:minmax(0,1fr)}.split>div:first-child{padding-right:0}model-viewer{min-height:380px;height:380px;flex:none}.stats{grid-template-columns:minmax(0,1fr);row-gap:14px}.stats .disp{font-size:56px}section{padding:44px 0}.hero{padding-bottom:0}.hero .split>div:first-child{padding-bottom:0}.hero img{margin-top:20px}.mascot{max-height:320px}.top .intro{padding-top:32px}.top .events{row-gap:16px;padding-bottom:32px}.top .event,.top .event+.event{padding:24px 20px 0}.top .event img{height:220px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <span class="brand"><img src="assets/paw.svg" alt="">Kean student tech events</span>
+  <a href="#hackathon">KeanUHackThis</a><a href="#ctf">CougarCTF</a><a href="#contact">Contact</a><a href="kean-sponsor-packet-2027.pdf" download>Download PDF</a>
+</div></nav>
+<main>
+<header class="top">
+<div class="wrap intro">
+  <h1>Two student events at Kean this spring.</h1>
+  <p>We're the ACM and NextGen Cyber clubs, and we're looking for sponsors, mentors, judges and people to run workshops. Both events are free for students and held in the Green Lane Academic Building in Union, New Jersey. Everything you can help with is listed below with what it costs, or <a href="kean-sponsor-packet-2027.pdf" download>take the PDF with you</a>.</p>
+</div>
+<div class="events">
+  <a class="event royal" href="#ctf">
+    <div class="info"><span class="when">March 13</span><h2>CougarCTF</h2><p>A one-day cybersecurity competition for beginners and up.</p><span class="go">How to help with CougarCTF</span></div>
+    <img src="assets/flag.png" alt="">
+  </a>
+  <a class="event ice" href="#hackathon">
+    <div class="info"><span class="when">April 2&ndash;3</span><h2>KeanUHackThis</h2><p>Our 24-hour hackathon. Teams build something and demo it.</p><span class="go">How to help with the hackathon</span></div>
+    <img src="assets/wave.png" alt="">
+  </a>
+</div>
+</header>
+
+<section class="navy"><div class="wrap">
+  <h2>Meet the people you want to hire</h2>
+  <div class="stats"><div><div class="disp">200&ndash;300</div><p>students expected at KeanUHackThis</p></div>
+  <div><div class="disp">150&ndash;200</div><p>competitors planned at CougarCTF</p></div></div>
+  <p class="lead">College students 18 or older from any college or major who sign up.</p>
+  <p>Past hackathon participants have come from schools including Princeton, Stevens and NJIT.</p>
+</div></section>
+
+<section><div class="wrap"><h2>Why sponsor</h2><div class="grid"><article class="card why"><h3>See them work</h3><p>Watch students build, debug and solve security problems, not just read a resume.</p></article><article class="card why"><h3>Put your tools in their hands</h3><p>New developers and security students try your product while they build.</p></article><article class="card why"><h3>Fill your pipeline</h3><p>Meet future interns and new graduates early.</p></article><article class="card why"><h3>Back your community</h3><p>Both events are free for students. Your support makes that possible.</p></article></div></div></section>
+
+<section class="ice"><div class="wrap split">
+  <div><h2>KeanUHackThis</h2><p>Teams of 1 to 4 spend 24 hours turning an idea into a working demo, then show it to judges. Hosted by ACM.</p><ul class="tracks"><li><b>Healthcare</b> patient tools, mental health, health data</li><li><b>Business and Enterprise</b> B2B, cybersecurity, finance</li><li><b>Sustainability</b> climate, energy, transit, waste</li><li><b>Education</b> study tools, classrooms, career prep</li><li><b>Entertainment and Media</b> games, music, video, sports</li></ul></div>
+  <div class="stage">
+    <model-viewer id="tee" alt="Navy KeanUHackThis 2027 shirt with placeholder sponsor logos on the back" camera-controls disable-zoom disable-pan
+      touch-action="pan-y" camera-orbit="0deg 88deg 105%" field-of-view="26deg"
+      min-camera-orbit="auto 70deg auto" max-camera-orbit="auto 105deg auto" shadow-intensity="0.7" shadow-softness="1" exposure="1.15" interaction-prompt="none">
+      <img slot="poster" src="assets/shirt.png" alt="">
+    </model-viewer>
+    <div class="turn"><span class="side"><button type="button" data-turn="0deg" aria-pressed="true">Back</button><button type="button" data-turn="180deg" aria-pressed="false">Front</button></span>
+    <span>Drag to turn the shirt. Your logo goes on the back.</span></div>
+  </div>
+</div></section>
+
+<section id="hackathon"><div class="wrap">
+  <h2>Ways to get involved: KeanUHackThis</h2>
+  <p>Tick everything you're interested in, from one event or both, and send us the list. Every sponsor's logo goes on the website and merch.</p>
+  <div class="cols"><div class="col"><article class="card" style="flex-grow:4"><h3>Hire</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Recruiting table</b><span>Your own table to meet students</span></div><em>$1,000</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Resume book</b><span>Resumes from students who opt in</span></div><em>$500</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Resume reviews and mock interviews</b><span>Your recruiters help students one on one</span></div><em>Free</em></label></li></ul></article><article class="card" style="flex-grow:3"><h3>Compete</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Your own challenge track</b><span>Your problem, your prizes, your judges</span></div><em>$1,000</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Add to the cash prize pool</b><span>We decide the split once the money is in</span></div><em>Any amount</em></label></li></ul></article><article class="card" style="flex-grow:4"><h3>Give time</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Mentor teams</b><span>Any window, Friday to Saturday</span></div><em>Free</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Judge demos</b><span>Saturday, 3:30 to 6:30 p.m.</span></div><em>Free</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Offer winners a next step</b><span>An interview, office visit or coffee chat</span></div><em>Free</em></label></li></ul></article></div><div class="col"><article class="card" style="flex-grow:3"><h3>Teach</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Workshop</b><span>Teach your tool or your field</span></div><em>$1,000</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Engineer office hours</b><span>A help desk for your API or product</span></div><em>Free</em></label></li></ul></article><article class="card" style="flex-grow:3"><h3>Feed and fuel</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Sponsor a meal</b><span>Your name on breakfast, lunch, dinner or the midnight meal</span></div><em>$2,000</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Snack station</b><span>Your name on the all-night snacks</span></div><em>$1,000</em></label></li></ul></article><article class="card" style="flex-grow:3"><h3>Be seen</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Opening ceremony remarks</b><span>Welcome the builders</span></div><em>$500</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Social media spotlight</b><span>A post about your company</span></div><em>$250</em></label></li></ul></article><article class="card" style="flex-grow:4"><h3>Give in kind</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Cloud or API credits</b><span>For every team</span></div><em>In kind</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Licenses, hardware or devices</b><span>To build with or to win</span></div><em>In kind</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Swag, food or drinks</b><span>You supply it</span></div><em>In kind</em></label></li></ul></article></div></div>
+</div></section>
+
+<section class="royal" id="ctf"><div class="wrap split">
+  <div><h2>CougarCTF</h2><p>A beginner-friendly cybersecurity competition on March 13. Players solve hacking puzzles, find hidden flags and score points. Hosted by NextGen Cyber.</p>
+  <p class="lead">Cash goes to prizes. Everything else is your time, your knowledge or your products.</p></div>
+  <img class="mascot" src="assets/wave.png" alt="Keanu the cougar waving">
+</div><div class="wrap"><h2 class="gap">Ways to get involved: CougarCTF</h2><div class="cols"><div class="col"><article class="card" style="flex-grow:2"><h3>Fund the prizes</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Add to the cash prize pool</b><span>For CougarCTF winners. We decide the split once the money is in.</span></div><em>Any amount</em></label></li></ul></article><article class="card" style="flex-grow:4"><h3>Give in kind</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Certification vouchers</b><span>A prize students remember</span></div><em>In kind</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Training or lab licenses</b><span>For winners or all players</span></div><em>In kind</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Hardware or swag</b><span>Prizes or giveaways</span></div><em>In kind</em></label></li></ul></article></div><div class="col"><article class="card" style="flex-grow:5"><h3>Give time and skills</h3><ul><li><label><input type="checkbox" class="pick"><div><b>Mentor players</b><span>Hints for stuck beginners on March 13</span></div><em>Free</em></label></li><li><label><input type="checkbox" class="pick"><div><b>25-minute workshop</b><span>Web, crypto, forensics or OSINT basics</span></div><em>Free</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Lunch talk</b><span>How you got into security</span></div><em>Free</em></label></li><li><label><input type="checkbox" class="pick"><div><b>Write a challenge</b><span>A puzzle from your world, due Feb 22. You supply the prize for it.</span></div><em>Free</em></label></li></ul></article></div></div></div></section>
+
+<section class="amber" id="contact"><div class="wrap split">
+  <div><h2 id="listhead">Interested in more than one? Send us your list.</h2>
+    <p class="lead" id="hint">Tick the options above, from either event, and they show up here ready to email.</p>
+    <div class="list" id="list" hidden></div>
+    <div class="btns"><a class="btn" id="send" href="mailto:acmkeanchapter@kean.edu?subject=Sponsoring%20Kean%27s%20student%20tech%20events&amp;body=Hi%2C%0A%0AWe%20are%20interested%20in%3A%0A-%20%0A-%20%0A%0ACompany%3A%0AName%3A%0A">Email us your list</a><button type="button" class="copy" id="copy" hidden>Copy list</button></div>
+    <p class="lead">acmkeanchapter@kean.edu</p>
+    <p class="small">Prices are subject to change, and we can build a package that works for both of us. This page is an invitation to talk, not a binding offer.</p></div>
+  <img class="mascot" src="assets/point.png" alt="Keanu the cougar pointing">
+</div></section>
+</main>
+<div class="bar" id="bar" hidden><div class="wrap"><span id="summary" aria-live="polite"></span><a href="#contact">Review and send</a></div></div>
+<footer><div class="wrap">ACM and NextGen Cyber, student organizations at Kean University. The shirt shows placeholder logos. 3D shirt adapted from <a href="https://sketchfab.com/3d-models/123-colorway-1-5f906f1ccbde4b399b2f4dbfc497c34f">"123 Colorway 1" by trytrysinlalala</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</div></footer>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+<script src="assets/shirt-model.js"></script>
+<script>const CONTACT="acmkeanchapter@kean.edu";
+const picks=[...document.querySelectorAll(".pick")], $=id=>document.getElementById(id), send=$("send"), blank=send.getAttribute("href");
+let text="";
+const info=c=>{const l=c.closest("label");return {box:c,name:l.querySelector("b").textContent,price:l.querySelector("em").textContent,
+  event:c.closest("#ctf")?"CougarCTF (March 13)":"KeanUHackThis (April 2-3)"}};
+function update(){
+  const chosen=picks.filter(c=>c.checked).map(info), list=$("list"), n=chosen.length;
+  const sum=chosen.reduce((t,i)=>t+(i.price[0]=="$"?Number(i.price.replace(/\D/g,"")):0),0);
+  const parts=[];
+  if(sum) parts.push("$"+sum.toLocaleString("en-US"));
+  if(chosen.some(i=>i.price=="Any amount")) parts.push("a prize contribution");
+  if(chosen.some(i=>i.price=="In kind")) parts.push("in-kind items");
+  if(chosen.some(i=>i.price=="Free")) parts.push("free options");
+  const total=parts.join(" + ");
+  $("bar").hidden=list.hidden=$("copy").hidden=!n; $("hint").hidden=!!n;
+  document.body.classList.toggle("picked",!!n);
+  $("summary").textContent=n+" selected: "+total;
+  list.textContent=""; text="";
+  for(const ev of [...new Set(chosen.map(i=>i.event))]){
+    const h=document.createElement("h3"), ul=document.createElement("ul"); h.textContent=ev; text+=ev+"\n";
+    for(const i of chosen.filter(x=>x.event==ev)){
+      const li=document.createElement("li"), a=document.createElement("span"), b=document.createElement("b"), x=document.createElement("button");
+      a.textContent=i.name; b.textContent=i.price; x.type="button"; x.textContent="Remove"; x.setAttribute("aria-label","Remove "+i.name);
+      x.onclick=()=>{i.box.checked=false;update()};
+      li.append(a,b,x); ul.append(li); text+="- "+i.name+" ("+i.price+")\n";
+    }
+    list.append(h,ul); text+="\n";
+  }
+  if(!n){send.setAttribute("href",blank);return}
+  const p=document.createElement("p"); p.className="total"; p.textContent="Total: "+total; list.append(p);
+  text+="Total: "+total;
+  send.href="mailto:"+CONTACT+"?subject="+encodeURIComponent("Sponsoring Kean's student tech events")+"&body="+encodeURIComponent("Hi,\n\nWe are interested in:\n\n"+text+"\n\nCompany:\nName:\n");
+}
+picks.forEach(c=>c.addEventListener("change",update));
+$("copy").onclick=()=>navigator.clipboard.writeText("To: "+CONTACT+"\n\n"+text).then(()=>{$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy list",2000)});
+addEventListener("pageshow",update);
+</script>
+<script>
+const tee=document.getElementById("tee");
+const sides=document.querySelectorAll("[data-turn]");
+sides.forEach(b=>b.addEventListener("click",()=>{
+  tee.cameraOrbit=b.dataset.turn+" 88deg 105%";
+  sides.forEach(o=>o.setAttribute("aria-pressed",o===b));
+}));
+</script>
+</body>
+</html>

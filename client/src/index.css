@@ -2849,3 +2849,25 @@ input[type="checkbox"]:focus {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* MLH trust badge (home page only). Same size and spot as MLH's snippet,
+ but absolute so it scrolls away instead of following the visitor. */
+#mlh-trust-badge {
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 50px;
+  width: 10%;
+  min-width: 60px;
+  max-width: 100px;
+  z-index: 950;
+}
+
+#mlh-trust-badge img {
+  width: 100%;
+}
+
+/* Keep it from covering the phone menu while that menu is open. */
+.nav-mobile.open ~ #mlh-trust-badge {
+  visibility: hidden;
+}

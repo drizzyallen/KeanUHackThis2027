@@ -484,7 +484,7 @@ export default function Home() {
       <nav className="site-nav home-nav" id="site-nav" ref={navRef}>
         <ul className="nav-links">
           <li><a href="#about">About</a></li>
-          <li><a href="#sponsors">Sponsors</a></li>
+          <li><a href="/sponsors">Sponsors</a></li>
           <li><a href="#schedule">Schedule</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li>
@@ -507,7 +507,7 @@ export default function Home() {
 
       <nav className="nav-mobile" id="nav-mobile" ref={mobNavRef}>
         <a href="#about" onClick={() => mobNavRef.current?.classList.remove("open")}>About</a>
-        <a href="#sponsors" onClick={() => mobNavRef.current?.classList.remove("open")}>Sponsors</a>
+        <a href="/sponsors" onClick={() => mobNavRef.current?.classList.remove("open")}>Sponsors</a>
         <a href="#schedule" onClick={() => mobNavRef.current?.classList.remove("open")}>Schedule</a>
         <a href="#faq" onClick={() => mobNavRef.current?.classList.remove("open")}>FAQ</a>
         <a
@@ -527,6 +527,19 @@ export default function Home() {
           KeanUHackThis2026
         </a>
       </nav>
+
+      {/* MLH trust badge. Absolute (not fixed) so it scrolls away with the page. */}
+      <a
+        id="mlh-trust-badge"
+        href="https://www.mlh.com/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=blue"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src="https://logged-assets.s3.amazonaws.com/trust-badge/2027/mlh-trust-badge-2027-blue.svg"
+          alt="Major League Hacking 2027 Hackathon Season"
+        />
+      </a>
 
       <section id="glab-home" className="hero-scroll-stage" aria-label="KeanUHackThis 2027">
         <div className="hero-sticky">
@@ -831,9 +844,7 @@ export default function Home() {
               <div className="sponsors-heading-row">
                 <h2 className="headline">Sponsors</h2>
                 <a
-                  href="https://keanuhackthis2027.vercel.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/sponsors"
                   className="hero-btn hero-btn-secondary sponsors-heading-btn"
                 >
                   Sponsor us
