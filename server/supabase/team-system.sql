@@ -109,9 +109,13 @@ execute function public.enforce_team_member_limit();
 -- to 'Find at event'. When a person switches or leaves on purpose, the
 -- team functions below set the correct status afterwards in the same
 -- transaction, so this trigger never overrides a deliberate choice.
+-- security definer: deleting a user from Authentication -> Users runs as
+-- Supabase's auth role, which can't update public tables. Without this,
+-- deleting anyone who is on a team fails with "Database error deleting user".
 create or replace function public.reset_status_after_team_loss()
 returns trigger
 language plpgsql
+security definer
 set search_path = public
 as $$
 begin
