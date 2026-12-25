@@ -475,6 +475,13 @@ export default function Register() {
               <strong>Watch for your confirmation email.</strong>{" "}
               We sent it to {confirmEmail ? <span className="kp-email-addr">{confirmEmail}</span> : "your email"}. It can take a few minutes to arrive.
               If you don&apos;t see it, please check your <strong>junk or spam folder</strong>.
+              {/kean\.edu$/i.test(confirmEmail) && (
+                <>
+                  {" "}Kean email? Microsoft may hold it in <strong>Quarantine</strong>: check{" "}
+                  <a href="https://security.microsoft.com/quarantine" target="_blank" rel="noopener noreferrer">security.microsoft.com/quarantine</a>
+                  {" "}and release it.
+                </>
+              )}
             </div>
 
             {teamResult?.outcome === 'created' && (

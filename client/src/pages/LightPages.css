@@ -347,6 +347,14 @@
   overflow-wrap: anywhere;
 }
 
+.kp-email-notice a {
+  color: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
 .kp-confirm {
   display: flex;
   flex-direction: column;
