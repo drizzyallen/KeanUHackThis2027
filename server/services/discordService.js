@@ -109,19 +109,14 @@ async function send(method, url, body) {
   return response.status === 204 ? null : response.json();
 }
 
-async function postCard({ userId, registration, teamResult }) {
-  const [profile, count, resume] = await Promise.all([
-    loadProfile(userId),
-    registrantCount(),
-    resumeValue(registration?.resume_path),
-  ]);
-
+// The full registration card. Shared by live posts and the backfill script.
+function buildCard({ title, profile, registration, teamText, resume }) {
   const r = registration || {};
   const registeredAt = Math.floor(new Date(r.created_at || Date.now()).getTime() / 1000);
   const studyBits = [r.year_of_study, r.level_of_study].filter(Boolean).map(v => plain(v, 40)).join(' · ');
 
-  const embed = {
-    title: `🐾 New registration${count ? ` · ${count} registered so far` : ''}`,
+  return {
+    title,
     color: NAVY,
     description: [
       `**${fullName(profile)}**`,
@@ -135,7 +130,7 @@ async function postCard({ userId, registration, teamResult }) {
       { name: '🏫 School', value: orDash(r.college_university, 150), inline: false },
       { name: '📚 Major', value: orDash(r.major, 150), inline: true },
       { name: '🎓 Year / Level', value: studyBits || '—', inline: true },
-      { name: '👥 Team', value: teamLine(r, teamResult), inline: false },
+      { name: '👥 Team', value: teamText, inline: false },
       { name: '🍽️ Dietary', value: orDash(r.dietary_restrictions, 300), inline: true },
       { name: '📣 Heard about us', value: orDash(r.referral_source, 100), inline: true },
       { name: '📝 Notes', value: orDash(r.additional_info, 1000), inline: false },
@@ -144,6 +139,22 @@ async function postCard({ userId, registration, teamResult }) {
     ],
     footer: { text: 'KeanUHackThis 2027' },
   };
+}
+
+async function postCard({ userId, registration, teamResult }) {
+  const [profile, count, resume] = await Promise.all([
+    loadProfile(userId),
+    registrantCount(),
+    resumeValue(registration?.resume_path),
+  ]);
+
+  const embed = buildCard({
+    title: `🐾 New registration${count ? ` · ${count} registered so far` : ''}`,
+    profile,
+    registration,
+    teamText: teamLine(registration, teamResult),
+    resume,
+  });
 
   const message = await send('POST', `${webhookUrl()}?wait=true`, { embeds: [embed] });
   return { messageId: message?.id, embed };
@@ -195,8 +206,51 @@ async function notifyResume({ userId, path }) {
   }
 }
 
+// Called after someone cancels their registration (fire-and-forget).
+// team = their team snapshot from BEFORE the cancel (getUserTeam), or null.
+async function notifyCancellation({ userId, team }) {
+  if (!discordEnabled() || !userId) return;
+
+  try {
+    const [profile, count] = await Promise.all([loadProfile(userId), registrantCount()]);
+    const lines = [`**${fullName(profile)}** (${orDash(profile.email, 254)}) cancelled their registration.`];
+
+    if (team) {
+      const name = `"${plain(team.teamName, 60)}"`;
+      const others = (team.members || []).filter(m => m.userId !== userId).map(m => plain(m.name, 110));
+      if (team.isCreator) {
+        lines.push(`👥 They created ${name}, so that team was **deleted**.`);
+        lines.push(others.length
+          ? `Teammates now without a team (moved to Find at event): ${others.join(', ')}`
+          : 'No other members were on the team.');
+      } else {
+        lines.push(`👥 They left ${name}. Still on the team (${others.length}/4): ${others.join(', ') || '—'}`);
+      }
+    }
+
+    await send('POST', webhookUrl(), {
+      embeds: [{
+        title: `❌ Registration cancelled${count !== null ? ` · now ${count} registered` : ''}`,
+        color: 0xc0392b,
+        description: lines.join('\n'),
+        footer: { text: 'KeanUHackThis 2027' },
+      }],
+    });
+  } catch (error) {
+    console.error('[discord] cancellation notice failed:', error.message);
+  }
+}
+
 module.exports = {
+  buildCard,
   discordEnabled,
+  fullName,
+  loadProfile,
+  notifyCancellation,
+  plain,
+  resumeValue,
+  send,
+  webhookUrl,
   notifyRegistration,
   notifyResume,
 };

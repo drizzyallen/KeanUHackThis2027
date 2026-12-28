@@ -3,7 +3,7 @@ const { getUserFromRequest } = require('../utils/auth');
 const { TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH, fieldLimitError } = require('../config/registrationOptions');
 const { createTeam, getUserTeam, joinTeamByCode, leaveTeam } = require('../services/teamService');
 const { sendRegistrationReceipt } = require('../services/emailService');
-const { notifyRegistration } = require('../services/discordService');
+const { notifyCancellation, notifyRegistration } = require('../services/discordService');
 const { sendError } = require('../utils/errors');
 
 function badRequest(res, error) {
@@ -361,6 +361,9 @@ async function cancelRegistration(req, res) {
     return res.status(401).json({ success: false, error: authError });
   }
 
+  // Team snapshot for the Discord notice (the team may be gone after the delete).
+  const teamBefore = await getUserTeam(user.id).catch(() => null);
+
   const { data: deleted, error: deleteError } = await supabaseAdmin
     .from('registrations')
     .delete()
@@ -383,6 +386,9 @@ async function cancelRegistration(req, res) {
       .remove([`${user.id}/resume`]);
     if (storageError) console.error('[cancel] resume file not removed:', storageError);
   }
+
+  // Organizer notice in Discord (fire-and-forget).
+  notifyCancellation({ userId: user.id, team: teamBefore });
 
   return res.json({ success: true });
 }
