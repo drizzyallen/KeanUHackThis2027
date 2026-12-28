@@ -3,6 +3,7 @@ const { getUserFromRequest } = require('../utils/auth');
 const { TEAM_STATUSES, TSHIRT_SIZES, TEAM_NAME_MAX_LENGTH, fieldLimitError } = require('../config/registrationOptions');
 const { createTeam, getUserTeam, joinTeamByCode, leaveTeam } = require('../services/teamService');
 const { sendRegistrationReceipt } = require('../services/emailService');
+const { notifyRegistration } = require('../services/discordService');
 const { sendError } = require('../utils/errors');
 
 function badRequest(res, error) {
@@ -149,6 +150,9 @@ async function createRegistration(req, res) {
   // registration (and does nothing until RESEND_API_KEY + EMAIL_FROM are set).
   sendRegistrationReceipt({ userId: user.id, email: user.email, registration, teamResult })
     .catch(error => console.error('[register] receipt email failed:', error.message));
+
+  // Organizer card in Discord. Also fire-and-forget (off until DISCORD_WEBHOOK_URL is set).
+  notifyRegistration({ userId: user.id, registration, teamResult });
 
   return res.status(201).json({ success: true, registration, team, teamResult });
 }

@@ -1,5 +1,6 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { getUserFromRequest } = require('../utils/auth');
+const { notifyResume } = require('../services/discordService');
 
 const BUCKET = 'resumes';
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -92,6 +93,9 @@ async function uploadResume(req, res) {
       .eq('user_id', user.id);
 
     if (updateError) throw updateError;
+
+    // Adds the resume link to the organizer card in Discord (fire-and-forget).
+    notifyResume({ userId: user.id, path });
 
     return res.json({ success: true, resume: { hasResume: true, uploadedAt } });
   } catch (error) {
