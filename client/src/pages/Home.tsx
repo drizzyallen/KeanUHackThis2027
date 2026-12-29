@@ -12,6 +12,7 @@ import ssojetLogo from '../../uploads/SSOJet.png';
 import mojoAuthLogo from '../../uploads/MojoAuth.png';
 import litehostLogo from '../../uploads/Litehost.png';
 import interviewCakeLogo from '../../uploads/InterviewCake.png';
+import mlhLogo from '../../uploads/mlhLogo-transparent.png';
 import KeanClockParallax from '../components/KeanClockParallax';
 import { supabase } from '../supabase';
 
@@ -43,6 +44,7 @@ const sponsorLogos = [
   { name: "MojoAuth", src: mojoAuthLogo, href: "https://mojoauth.com", glow: true },
   { name: "Litehost", src: litehostLogo, href: "https://litehost.io", glow: true },
   { name: "Interview Cake", src: interviewCakeLogo, href: "https://www.interviewcake.com", glow: true },
+  { name: "Major League Hacking", src: mlhLogo, href: "https://mlh.io", glow: true },
 ];
 const sponsorLogoSlides = [...sponsorLogos, ...sponsorLogos, ...sponsorLogos, ...sponsorLogos];
 const organizers = [
