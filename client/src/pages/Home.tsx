@@ -38,8 +38,8 @@ const WALL_PHRASES = [
 
 const marqueeItems = [...WALL_PHRASES, ...WALL_PHRASES];
 const sponsorLogos = [
-  { name: "MongoDB", src: mongoDbLogo },
-  { name: "Tin Computer", src: tinComputerLogo, glow: true },
+  { name: "MongoDB", src: mongoDbLogo, href: "https://www.mongodb.com" },
+  { name: "Tin Computer", src: tinComputerLogo, href: "https://tin.computer", glow: true },
   { name: "SSOJet", src: ssojetLogo, href: "https://ssojet.com", glow: true },
   { name: "MojoAuth", src: mojoAuthLogo, href: "https://mojoauth.com", glow: true },
   { name: "Litehost", src: litehostLogo, href: "https://litehost.io", glow: true },
@@ -694,8 +694,8 @@ export default function Home() {
                   <span>KeanUHackThis</span>
                   <strong>2027</strong>
                 </h1>
-                <div className="hero-date" aria-label="April 2, 2027">
-                  <span>April 2,</span>
+                <div className="hero-date" aria-label="April 2–3, 2027">
+                  <span>April 2–3,</span>
                   <strong>2027</strong>
                 </div>
                 {REGISTRATION_OPEN ? (
@@ -823,7 +823,7 @@ export default function Home() {
             </div>
             <div className="about-metric">
               <strong>200+</strong>
-              <span>Registrants</span>
+              <span>Students expected</span>
             </div>
             <div className="about-metric">
               <strong>Free</strong>
@@ -929,7 +929,7 @@ export default function Home() {
               </button>
               <div className="faq-answer">
                 <div className="faq-answer-inner">
-                  KeanUHackThis is open to all undergraduate and graduate students (aged 18+), no matter your major or experience level.
+                  KeanUHackThis is open to all undergraduate and graduate students (aged 18+), no matter your major or experience level. Anyone helping with the event can't compete. That includes organizers, volunteers, mentors, judges and design or marketing helpers.
                   <br />
                   <br />
                   ✨ First-time hacker? You&rsquo;re welcome.
@@ -970,7 +970,7 @@ export default function Home() {
                   <br />
                   - 🎤 Attending only workshops or networking? No team needed at all
                   <br />
-                  If you have a team of 3 already, just share your members name when you register. All members of a team MUST complete registration.
+                  Teams have up to 4 people. If you already have teammates, list their names when you register. Everyone on the team must register.
                 </div>
               </div>
             </div>
@@ -1015,7 +1015,7 @@ export default function Home() {
                   <br />
                   We&rsquo;ll have meals and snacks available throughout the hackathon 🍽️
                   <br />
-                  🥗 Have dietary restrictions? Be sure to let us know in the registration form before March 15, 2026, so we can accommodate you.
+                  🥗 Have dietary restrictions? Be sure to let us know in the registration form before March 15, 2027, so we can accommodate you.
                 </div>
               </div>
             </div>
