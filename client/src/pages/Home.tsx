@@ -490,7 +490,7 @@ export default function Home() {
       <nav className="site-nav home-nav" id="site-nav" ref={navRef}>
         <ul className="nav-links">
           <li><a href="#about">About</a></li>
-          <li><a href="/sponsors">Sponsors</a></li>
+          <li><a href="/sponsors" target="_blank" rel="noopener noreferrer">Sponsors</a></li>
           <li><a href="#schedule">Schedule</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li>
@@ -513,7 +513,7 @@ export default function Home() {
 
       <nav className="nav-mobile" id="nav-mobile" ref={mobNavRef}>
         <a href="#about" onClick={() => mobNavRef.current?.classList.remove("open")}>About</a>
-        <a href="/sponsors" onClick={() => mobNavRef.current?.classList.remove("open")}>Sponsors</a>
+        <a href="/sponsors" target="_blank" rel="noopener noreferrer" onClick={() => mobNavRef.current?.classList.remove("open")}>Sponsors</a>
         <a href="#schedule" onClick={() => mobNavRef.current?.classList.remove("open")}>Schedule</a>
         <a href="#faq" onClick={() => mobNavRef.current?.classList.remove("open")}>FAQ</a>
         <a
@@ -851,6 +851,8 @@ export default function Home() {
                 <h2 className="headline">Sponsors</h2>
                 <a
                   href="/sponsors"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hero-btn hero-btn-secondary sponsors-heading-btn"
                 >
                   Sponsor us
