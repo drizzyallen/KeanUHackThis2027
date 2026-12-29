@@ -2368,6 +2368,11 @@ input[type="checkbox"]:focus {
   object-fit: contain;
 }
 
+/* Keyboard users: hold the row still so the focused logo stays in view. */
+.about-sponsors .logo-track:has(:focus-visible) {
+  animation: none;
+}
+
 .about-sponsors .sponsor-logo-slide[data-glow="light"] img {
   filter:
     drop-shadow(0 0 1px rgba(255, 255, 255, 0.72))

@@ -6,10 +6,12 @@ import ScrollTrigger from 'gsap/ScrollTrigger';
 import ScrollToPlugin from 'gsap/ScrollToPlugin';
 import deptCsLogo from '../../uploads/KeanCSDep.png';
 import keanULogo from '../../uploads/KeanU.png';
-import comptiaLogo from '../../uploads/Comptia.webp';
 import mongoDbLogo from '../../uploads/MongoDB_ForestGreen.png';
 import tinComputerLogo from '../../uploads/TinComputer.png';
-import tryHackMeLogo from '../../uploads/tryhackme.png';
+import ssojetLogo from '../../uploads/SSOJet.png';
+import mojoAuthLogo from '../../uploads/MojoAuth.png';
+import litehostLogo from '../../uploads/Litehost.png';
+import interviewCakeLogo from '../../uploads/InterviewCake.png';
 import KeanClockParallax from '../components/KeanClockParallax';
 import { supabase } from '../supabase';
 
@@ -35,10 +37,12 @@ const WALL_PHRASES = [
 
 const marqueeItems = [...WALL_PHRASES, ...WALL_PHRASES];
 const sponsorLogos = [
-  { name: "CompTIA", src: comptiaLogo },
   { name: "MongoDB", src: mongoDbLogo },
   { name: "Tin Computer", src: tinComputerLogo, glow: true },
-  { name: "TryHackMe", src: tryHackMeLogo },
+  { name: "SSOJet", src: ssojetLogo, href: "https://ssojet.com", glow: true },
+  { name: "MojoAuth", src: mojoAuthLogo, href: "https://mojoauth.com", glow: true },
+  { name: "Litehost", src: litehostLogo, href: "https://litehost.io", glow: true },
+  { name: "Interview Cake", src: interviewCakeLogo, href: "https://www.interviewcake.com", glow: true },
 ];
 const sponsorLogoSlides = [...sponsorLogos, ...sponsorLogos, ...sponsorLogos, ...sponsorLogos];
 const organizers = [
@@ -852,13 +856,17 @@ export default function Home() {
               </div>
               <div className="logo-carousel" aria-label="KeanUHackThis sponsors">
                 <div className="logo-slider-viewport">
-                  <div className="logo-track scroll-right">
+                  <div className="logo-track scroll-right" style={{ animationDuration: `${sponsorLogos.length * 6}s` }}>
                     {sponsorLogoSlides.map((sponsor, index) => (
                       <a
                         className="slide sponsor-logo-slide"
                         data-glow={sponsor.glow ? "light" : undefined}
-                        href="#sponsors"
+                        href={sponsor.href ?? "#sponsors"}
+                        target={sponsor.href ? "_blank" : undefined}
+                        rel={sponsor.href ? "noopener noreferrer" : undefined}
                         aria-label={sponsor.name}
+                        aria-hidden={index >= sponsorLogos.length || undefined}
+                        tabIndex={index >= sponsorLogos.length ? -1 : undefined}
                         key={`${sponsor.name}-${index}`}
                       >
                         <img src={sponsor.src} alt={sponsor.name} />
