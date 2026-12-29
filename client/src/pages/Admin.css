@@ -1,0 +1,340 @@
+/* Committee dashboard (/admin). Builds on LightPages.css (.kp-*). */
+
+.ka .ka-topbar {
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ka .ka-who {
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ka .ka-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px var(--kp-gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.ka .ka-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ka .ka-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ka .ka-live .kp-link-btn {
+  color: var(--kp-blue);
+}
+
+.ka .ka-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1fa463;
+  box-shadow: 0 0 0 0 rgba(31, 164, 99, 0.6);
+  animation: ka-pulse 2s infinite;
+}
+
+.ka .ka-dot.is-off {
+  background: var(--kp-danger);
+  animation: none;
+}
+
+@keyframes ka-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(31, 164, 99, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(31, 164, 99, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(31, 164, 99, 0); }
+}
+
+.ka .ka-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.ka .ka-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 18px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 18px;
+  background: var(--kp-cream);
+  box-shadow: 5px 6px 0 var(--kp-shadow);
+}
+
+.ka .ka-stat span {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.ka .ka-stat strong {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.ka .ka-stat-wide {
+  grid-column: span 2;
+}
+
+.ka .ka-stat .ka-sizes {
+  font-size: 18px;
+}
+
+.ka .ka-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.ka .ka-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ka .ka-tabs {
+  display: inline-flex;
+  border: 3px solid var(--kp-navy);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ka .ka-tabs button {
+  padding: 8px 16px;
+  background: #fff;
+  color: var(--kp-navy);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.ka .ka-tabs button + button {
+  border-left: 3px solid var(--kp-navy);
+}
+
+.ka .ka-tabs button.is-active {
+  background: var(--kp-navy);
+  color: #fff;
+}
+
+.ka .ka-search {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--kp-navy);
+  font: inherit;
+  font-weight: 700;
+}
+
+.ka .ka-table-wrap {
+  overflow-x: auto;
+  border: 3px solid var(--kp-navy);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.ka .ka-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ka .ka-table th,
+.ka .ka-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #dbe6ea;
+  text-align: left;
+  vertical-align: top;
+}
+
+.ka .ka-table th {
+  position: sticky;
+  top: 0;
+  background: var(--kp-navy);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.ka .ka-table tbody tr:nth-child(even) {
+  background: #f6fafc;
+}
+
+.ka .ka-table tbody tr.is-new {
+  background: #fff3c4;
+  transition: background 1s;
+}
+
+.ka .ka-num {
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.ka .ka-shirt {
+  margin-left: 4px;
+}
+
+.ka .ka-strong {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ka .ka-teamcell {
+  min-width: 160px;
+}
+
+.ka .ka-nowrap {
+  white-space: nowrap;
+}
+
+.ka .ka-notes {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ka .ka-new {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #f0a93a;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.ka .ka-table .kp-link-btn {
+  color: var(--kp-blue);
+  font-size: 13px;
+}
+
+.ka .ka-empty {
+  padding: 16px;
+}
+
+.ka .ka-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.ka .ka-team {
+  padding: 16px 18px;
+  border: 3px solid var(--kp-navy);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.ka .ka-team header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ka .ka-team h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.ka .ka-count {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #cfeafc;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.ka .ka-count.is-full {
+  background: #f0a93a;
+}
+
+.ka .ka-code {
+  margin: 6px 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ka .ka-code code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #eef4f7;
+  font-weight: 900;
+}
+
+.ka .ka-team ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.ka .ka-role {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--kp-navy);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.ka .ka-email {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .ka .ka-stat-wide {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ka .ka-dot {
+    animation: none;
+  }
+}
