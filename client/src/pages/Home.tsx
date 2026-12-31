@@ -13,6 +13,8 @@ import mojoAuthLogo from '../../uploads/MojoAuth.png';
 import litehostLogo from '../../uploads/Litehost.png';
 import interviewCakeLogo from '../../uploads/InterviewCake.png';
 import mlhLogo from '../../uploads/mlhLogo-transparent.png';
+import cosmosAiLogo from '../../uploads/CosmosAI.png';
+import iflowsoftLogo from '../../uploads/IFlowsoft-white.png';
 import KeanClockParallax from '../components/KeanClockParallax';
 import { supabase } from '../supabase';
 
@@ -47,6 +49,15 @@ const sponsorLogos = [
   { name: "Major League Hacking", src: mlhLogo, href: "https://mlh.io", glow: true },
 ];
 const sponsorLogoSlides = [...sponsorLogos, ...sponsorLogos, ...sponsorLogos, ...sponsorLogos];
+
+// Judges row. Only a few logos, so repeat them enough times that each half
+// of the track (the loop moves it by 50%) is wider than a big monitor.
+const judgeLogos = [
+  { name: "Cosmos AI", src: cosmosAiLogo, label: "Cosmos AI" },
+  { name: "IFlowsoft", src: iflowsoftLogo },
+];
+const judgeRepeats = Math.ceil(12 / judgeLogos.length);
+const judgeLogoSlides = Array.from({ length: judgeRepeats * 2 }, () => judgeLogos).flat();
 const organizers = [
   { name: "Noah Mea", linkedIn: "https://www.linkedin.com/in/noah-mea/" },
   { name: "Maryam Ahmed", linkedIn: "https://www.linkedin.com/in/maryam-ahmed-555813241/" },
@@ -875,6 +886,25 @@ export default function Home() {
                       >
                         <img src={sponsor.src} alt={sponsor.name} />
                       </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <h3 className="judges-heading">Get your project judged by</h3>
+              <div className="logo-carousel judges-carousel" aria-label="KeanUHackThis judges">
+                <div className="logo-slider-viewport">
+                  <div className="logo-track scroll-left" style={{ animationDuration: `${judgeLogoSlides.length * 1.5}s` }}>
+                    {judgeLogoSlides.map((judge, index) => (
+                      <div
+                        className="slide sponsor-logo-slide judge-logo-slide"
+                        data-glow="light"
+                        aria-hidden={index >= judgeLogos.length || undefined}
+                        key={`${judge.name}-${index}`}
+                      >
+                        <img src={judge.src} alt={judge.name} />
+                        {judge.label && <span className="judge-logo-label">{judge.label}</span>}
+                      </div>
                     ))}
                   </div>
                 </div>

@@ -448,6 +448,10 @@ img {
   animation-name: scrollRight;
 }
 
+.scroll-left {
+  animation-name: scrollLeft;
+}
+
 .slide {
   flex: 0 0 auto;
   min-width: clamp(150px, 15vw, 210px);
@@ -2875,4 +2879,38 @@ input[type="checkbox"]:focus {
 /* Keep it from covering the phone menu while that menu is open. */
 .nav-mobile.open ~ #mlh-trust-badge {
   visibility: hidden;
+}
+
+/* Judges row: sits under the sponsor carousel and scrolls the other way. */
+.about-sponsors .judges-heading {
+  margin: clamp(20px, 3vh, 32px) auto clamp(6px, 1vh, 12px);
+  padding-inline: clamp(28px, 5vw, 68px);
+  text-align: center;
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 0 14px rgba(0, 0, 0, 0.45);
+}
+
+.about-sponsors .judge-logo-slide {
+  gap: 12px;
+  cursor: default;
+}
+
+.about-sponsors .judge-logo-slide:hover {
+  transform: none;
+}
+
+.about-sponsors .judge-logo-slide img {
+  max-height: 52px;
+}
+
+.about-sponsors .judge-logo-label {
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(18px, 1.8vw, 24px);
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(150, 210, 255, 0.35);
 }
